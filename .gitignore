@@ -1,0 +1,16 @@
+# Python & virtual environment
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# macOS / OS metadata
+.DS_Store
+
+# Large raw/tiled Open Data caches (regenerate with `python3 pipeline/fetch_data.py`)
+data/raw/
+data/tile_cache/
+data/processed/layers/
+
+# Logs / temporary files
+*.log

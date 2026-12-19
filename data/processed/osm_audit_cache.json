@@ -1,0 +1,1336 @@
+{
+ "43.62266,-79.47553|43.62264,-79.47575|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:19m",
+  "osm_route_m": 18.6,
+  "rejected": true
+ },
+ "43.66734,-79.45318|43.66708,-79.45308|rail_corridor": {
+  "status": "verified",
+  "reason": "osm_gap_confirmed",
+  "rejected": false
+ },
+ "43.66013,-79.44605|43.65999,-79.44675|rail_corridor": {
+  "status": "rejected",
+  "reason": "osm_tunnel:cycleway",
+  "rejected": true
+ },
+ "43.67659,-79.32640|43.67630,-79.32581|rail_corridor": {
+  "status": "rejected",
+  "reason": "osm_tunnel:Monarch Park Crossing",
+  "rejected": true
+ },
+ "43.72402,-79.41488|43.72410,-79.41456|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:30m",
+  "osm_route_m": 30.2,
+  "rejected": true
+ },
+ "43.76210,-79.44658|43.76219,-79.44678|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:30m",
+  "osm_route_m": 29.7,
+  "rejected": true
+ },
+ "43.67226,-79.38267|43.67215,-79.38271|fence_lot": {
+  "status": "rejected",
+  "reason": "osm_shortcut:16m",
+  "osm_route_m": 15.9,
+  "rejected": true
+ },
+ "43.79240,-79.28622|43.79263,-79.28580|fence_lot": {
+  "status": "rejected",
+  "reason": "osm_shortcut:47m",
+  "osm_route_m": 46.8,
+  "rejected": true
+ },
+ "43.62450,-79.47760|43.62441,-79.47745|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:20m",
+  "osm_route_m": 19.6,
+  "rejected": true
+ },
+ "43.79116,-79.31893|43.79095,-79.31863|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:47m",
+  "osm_route_m": 46.9,
+  "rejected": true
+ },
+ "43.68260,-79.31164|43.68302,-79.31118|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.66724,-79.43878|43.66769,-79.43856|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:60m",
+  "osm_route_m": 60.3,
+  "rejected": true
+ },
+ "43.66527,-79.32423|43.66530,-79.32437|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:17m",
+  "osm_route_m": 16.9,
+  "rejected": true
+ },
+ "43.63423,-79.56140|43.63423,-79.56182|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:38m",
+  "osm_route_m": 37.8,
+  "rejected": true
+ },
+ "43.75818,-79.21941|43.75831,-79.21994|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:46m",
+  "osm_route_m": 46.0,
+  "rejected": true
+ },
+ "43.65338,-79.46894|43.65351,-79.46914|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:23m",
+  "osm_route_m": 23.0,
+  "rejected": true
+ },
+ "43.81237,-79.26512|43.81200,-79.26527|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.67691,-79.29318|43.67682,-79.29368|water_ravine": {
+  "status": "rejected",
+  "reason": "osm_bridge:footway",
+  "rejected": true
+ },
+ "43.72541,-79.50752|43.72524,-79.50731|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.73797,-79.24165|43.73803,-79.24137|water_ravine": {
+  "status": "rejected",
+  "reason": "osm_shortcut:24m",
+  "osm_route_m": 23.5,
+  "rejected": true
+ },
+ "43.67814,-79.41095|43.67830,-79.41110|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:22m",
+  "osm_route_m": 22.2,
+  "rejected": true
+ },
+ "43.77063,-79.44956|43.77051,-79.44968|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:19m",
+  "osm_route_m": 19.0,
+  "rejected": true
+ },
+ "43.61073,-79.48745|43.61035,-79.48761|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:47m",
+  "osm_route_m": 46.6,
+  "rejected": true
+ },
+ "43.77200,-79.44461|43.77231,-79.44471|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.82362,-79.23078|43.82374,-79.23080|fence_lot": {
+  "status": "rejected",
+  "reason": "osm_shortcut:21m",
+  "osm_route_m": 20.5,
+  "rejected": true
+ },
+ "43.66880,-79.50101|43.66869,-79.50117|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:22m",
+  "osm_route_m": 22.2,
+  "rejected": true
+ },
+ "43.62876,-79.47500|43.62888,-79.47542|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:100m",
+  "osm_route_m": 100.1,
+  "rejected": true
+ },
+ "43.78001,-79.26875|43.77993,-79.26825|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:57m",
+  "osm_route_m": 57.3,
+  "rejected": true
+ },
+ "43.69227,-79.55131|43.69194,-79.55172|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.73402,-79.56410|43.73433,-79.56354|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:70m",
+  "osm_route_m": 69.6,
+  "rejected": true
+ },
+ "43.64128,-79.51239|43.64102,-79.51280|water_ravine": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.69265,-79.28472|43.69296,-79.28497|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.67662,-79.45724|43.67668,-79.45676|rail_corridor": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.71248,-79.44644|43.71203,-79.44617|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.76114,-79.21342|43.76147,-79.21360|fence_lot": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.69131,-79.39092|43.69146,-79.39023|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.70033,-79.45017|43.70042,-79.44944|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:61m",
+  "osm_route_m": 60.7,
+  "rejected": true
+ },
+ "43.67591,-79.39182|43.67561,-79.39171|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:46m",
+  "osm_route_m": 46.4,
+  "rejected": true
+ },
+ "43.68598,-79.49329|43.68613,-79.49336|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:18m",
+  "osm_route_m": 17.8,
+  "rejected": true
+ },
+ "43.76617,-79.21252|43.76684,-79.21206|water_ravine": {
+  "status": "rejected",
+  "reason": "osm_bridge:path",
+  "rejected": true
+ },
+ "43.74675,-79.52986|43.74705,-79.52969|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:37m",
+  "osm_route_m": 36.6,
+  "rejected": true
+ },
+ "43.62167,-79.48709|43.62174,-79.48632|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.62296,-79.47219|43.62316,-79.47215|water_ravine": {
+  "status": "rejected",
+  "reason": "osm_bridge:footway",
+  "rejected": true
+ },
+ "43.68627,-79.38377|43.68642,-79.38424|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:230m",
+  "osm_route_m": 229.6,
+  "rejected": true
+ },
+ "43.63547,-79.50760|43.63567,-79.50768|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:30m",
+  "osm_route_m": 30.1,
+  "rejected": true
+ },
+ "43.67470,-79.36774|43.67501,-79.36781|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:36m",
+  "osm_route_m": 35.6,
+  "rejected": true
+ },
+ "43.77901,-79.49485|43.77870,-79.49444|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.67588,-79.46379|43.67571,-79.46335|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:53m",
+  "osm_route_m": 52.6,
+  "rejected": true
+ },
+ "43.74503,-79.42982|43.74488,-79.42943|fence_lot": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.62045,-79.48697|43.61997,-79.48731|fence_lot": {
+  "status": "rejected",
+  "reason": "osm_shortcut:69m",
+  "osm_route_m": 68.6,
+  "rejected": true
+ },
+ "43.80580,-79.20784|43.80586,-79.20774|fence_lot": {
+  "status": "rejected",
+  "reason": "osm_shortcut:12m",
+  "osm_route_m": 12.1,
+  "rejected": true
+ },
+ "43.74902,-79.45919|43.74907,-79.45871|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:40m",
+  "osm_route_m": 39.6,
+  "rejected": true
+ },
+ "43.69494,-79.27049|43.69518,-79.27109|rail_corridor": {
+  "status": "rejected",
+  "reason": "osm_shortcut:139m",
+  "osm_route_m": 139.2,
+  "rejected": true
+ },
+ "43.60910,-79.55383|43.60912,-79.55402|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:21m",
+  "osm_route_m": 20.9,
+  "rejected": true
+ },
+ "43.70196,-79.48948|43.70204,-79.48916|water_ravine": {
+  "status": "rejected",
+  "reason": "osm_shortcut:35m",
+  "osm_route_m": 35.1,
+  "rejected": true
+ },
+ "43.59343,-79.54161|43.59395,-79.54155|rail_corridor": {
+  "status": "rejected",
+  "reason": "osm_bridge:Brown's Line",
+  "rejected": true
+ },
+ "43.70717,-79.44040|43.70666,-79.44114|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.80961,-79.36572|43.80945,-79.36614|fence_lot": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.63649,-79.48226|43.63675,-79.48281|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:91m",
+  "osm_route_m": 91.2,
+  "rejected": true
+ },
+ "43.66790,-79.44441|43.66810,-79.44454|rail_corridor": {
+  "status": "rejected",
+  "reason": "osm_tunnel:service",
+  "rejected": true
+ },
+ "43.78252,-79.13293|43.78206,-79.13327|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:194m",
+  "osm_route_m": 194.0,
+  "rejected": true
+ },
+ "43.80359,-79.22229|43.80360,-79.22208|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:23m",
+  "osm_route_m": 22.7,
+  "rejected": true
+ },
+ "43.61193,-79.48719|43.61166,-79.48761|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.66087,-79.39186|43.66095,-79.39172|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:14m",
+  "osm_route_m": 14.2,
+  "rejected": true
+ },
+ "43.71377,-79.27381|43.71327,-79.27360|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:59m",
+  "osm_route_m": 59.1,
+  "rejected": true
+ },
+ "43.71065,-79.46984|43.71103,-79.46965|rail_corridor": {
+  "status": "rejected",
+  "reason": "osm_shortcut:215m",
+  "osm_route_m": 215.4,
+  "rejected": true
+ },
+ "43.76209,-79.33127|43.76199,-79.33188|water_ravine": {
+  "status": "rejected",
+  "reason": "osm_shortcut:55m",
+  "osm_route_m": 55.4,
+  "rejected": true
+ },
+ "43.69631,-79.26971|43.69595,-79.26960|rail_corridor": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.66177,-79.45437|43.66152,-79.45510|rail_corridor": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.75247,-79.25648|43.75258,-79.25706|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.60601,-79.50625|43.60569,-79.50672|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:214m",
+  "osm_route_m": 213.7,
+  "rejected": true
+ },
+ "43.80790,-79.30214|43.80756,-79.30250|fence_lot": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.64110,-79.42363|43.64053,-79.42386|rail_corridor": {
+  "status": "rejected",
+  "reason": "osm_tunnel:footway",
+  "rejected": true
+ },
+ "43.74497,-79.49040|43.74486,-79.49104|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.72037,-79.55742|43.72004,-79.55762|water_ravine": {
+  "status": "rejected",
+  "reason": "osm_shortcut:51m",
+  "osm_route_m": 51.5,
+  "rejected": true
+ },
+ "43.82119,-79.22659|43.82112,-79.22625|fence_lot": {
+  "status": "rejected",
+  "reason": "osm_shortcut:31m",
+  "osm_route_m": 31.2,
+  "rejected": true
+ },
+ "43.68207,-79.41174|43.68247,-79.41129|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.73589,-79.34998|43.73542,-79.35023|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:199m",
+  "osm_route_m": 199.0,
+  "rejected": true
+ },
+ "43.71948,-79.39735|43.71910,-79.39806|water_ravine": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.82012,-79.22388|43.82011,-79.22412|fence_lot": {
+  "status": "rejected",
+  "reason": "osm_shortcut:34m",
+  "osm_route_m": 34.1,
+  "rejected": true
+ },
+ "43.74179,-79.31935|43.74235,-79.31950|fence_lot": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.78705,-79.41022|43.78682,-79.40952|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:66m",
+  "osm_route_m": 65.9,
+  "rejected": true
+ },
+ "43.64646,-79.43784|43.64685,-79.43709|rail_corridor": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.64057,-79.41474|43.64004,-79.41448|rail_corridor": {
+  "status": "rejected",
+  "reason": "osm_bridge:King Liberty Bridge",
+  "rejected": true
+ },
+ "43.64430,-79.55763|43.64470,-79.55766|fence_lot": {
+  "status": "rejected",
+  "reason": "osm_shortcut:118m",
+  "osm_route_m": 117.7,
+  "rejected": true
+ },
+ "43.69395,-79.53255|43.69432,-79.53178|water_ravine": {
+  "status": "rejected",
+  "reason": "osm_bridge:Royal York Road",
+  "rejected": true
+ },
+ "43.77497,-79.44973|43.77529,-79.45013|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:173m",
+  "osm_route_m": 172.7,
+  "rejected": true
+ },
+ "43.70273,-79.51169|43.70334,-79.51217|fence_lot": {
+  "status": "rejected",
+  "reason": "osm_shortcut:188m",
+  "osm_route_m": 187.8,
+  "rejected": true
+ },
+ "43.66610,-79.34331|43.66641,-79.34415|rail_corridor": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.74478,-79.56829|43.74452,-79.56870|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.68854,-79.41689|43.68822,-79.41612|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.73934,-79.51091|43.73968,-79.51089|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:110m",
+  "osm_route_m": 109.5,
+  "rejected": true
+ },
+ "43.64006,-79.41618|43.64072,-79.41640|rail_corridor": {
+  "status": "rejected",
+  "reason": "osm_bridge:King Liberty Bridge",
+  "rejected": true
+ },
+ "43.64991,-79.58266|43.64968,-79.58354|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:76m",
+  "osm_route_m": 76.1,
+  "rejected": true
+ },
+ "43.81981,-79.21766|43.82010,-79.21765|rail_corridor": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.72781,-79.60014|43.72782,-79.60030|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:48m",
+  "osm_route_m": 47.7,
+  "rejected": true
+ },
+ "43.63140,-79.55075|43.63155,-79.55141|fence_lot": {
+  "status": "rejected",
+  "reason": "osm_shortcut:56m",
+  "osm_route_m": 55.9,
+  "rejected": true
+ },
+ "43.69914,-79.30930|43.69934,-79.30924|water_ravine": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.69463,-79.38009|43.69509,-79.38004|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:117m",
+  "osm_route_m": 117.4,
+  "rejected": true
+ },
+ "43.72481,-79.30620|43.72522,-79.30686|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.74744,-79.56832|43.74783,-79.56872|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:64m",
+  "osm_route_m": 63.8,
+  "rejected": true
+ },
+ "43.82665,-79.22716|43.82649,-79.22764|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.66141,-79.34931|43.66155,-79.34860|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:67m",
+  "osm_route_m": 67.4,
+  "rejected": true
+ },
+ "43.69992,-79.29248|43.70036,-79.29222|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:59m",
+  "osm_route_m": 58.6,
+  "rejected": true
+ },
+ "43.67574,-79.38763|43.67538,-79.38696|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.59084,-79.54626|43.59094,-79.54564|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.63207,-79.51009|43.63256,-79.51020|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:57m",
+  "osm_route_m": 57.0,
+  "rejected": true
+ },
+ "43.74561,-79.34941|43.74576,-79.34874|rail_corridor": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.67636,-79.40520|43.67576,-79.40490|rail_corridor": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.75949,-79.52459|43.76012,-79.52500|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.80527,-79.30634|43.80514,-79.30701|water_ravine": {
+  "status": "rejected",
+  "reason": "osm_bridge:cycleway",
+  "rejected": true
+ },
+ "43.79652,-79.36327|43.79678,-79.36390|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.64229,-79.51443|43.64209,-79.51530|water_ravine": {
+  "status": "rejected",
+  "reason": "osm_bridge:cycleway",
+  "rejected": true
+ },
+ "43.81055,-79.27572|43.81101,-79.27567|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:53m",
+  "osm_route_m": 53.1,
+  "rejected": true
+ },
+ "43.71294,-79.55391|43.71306,-79.55453|sidewalk_arterial": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.62036,-79.49104|43.62075,-79.49155|rail_corridor": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.62999,-79.47433|43.62991,-79.47460|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:24m",
+  "osm_route_m": 23.6,
+  "rejected": true
+ },
+ "43.63785,-79.58596|43.63770,-79.58566|water_ravine": {
+  "status": "rejected",
+  "reason": "osm_bridge:Burnhamthorpe Road East",
+  "rejected": true
+ },
+ "43.73137,-79.26433|43.73067,-79.26462|rail_corridor": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.80676,-79.30594|43.80625,-79.30652|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.63958,-79.40195|43.63952,-79.40101|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.72355,-79.52963|43.72305,-79.52912|rail_corridor": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.63130,-79.32651|43.63127,-79.32616|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:29m",
+  "osm_route_m": 29.3,
+  "rejected": true
+ },
+ "43.76785,-79.31403|43.76789,-79.31383|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:26m",
+  "osm_route_m": 25.8,
+  "rejected": true
+ },
+ "43.70256,-79.25971|43.70290,-79.26030|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:167m",
+  "osm_route_m": 167.5,
+  "rejected": true
+ },
+ "43.63656,-79.47241|43.63648,-79.47182|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.64998,-79.32128|43.65034,-79.32094|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:79m",
+  "osm_route_m": 79.1,
+  "rejected": true
+ },
+ "43.70500,-79.31466|43.70521,-79.31539|water_ravine": {
+  "status": "rejected",
+  "reason": "osm_shortcut:70m",
+  "osm_route_m": 69.5,
+  "rejected": true
+ },
+ "43.78248,-79.37177|43.78295,-79.37126|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.66223,-79.30979|43.66180,-79.30945|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.77203,-79.28909|43.77189,-79.28900|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:23m",
+  "osm_route_m": 22.6,
+  "rejected": true
+ },
+ "43.72133,-79.30443|43.72102,-79.30404|sidewalk_arterial": {
+  "status": "rejected",
+  "reason": "osm_shortcut:78m",
+  "osm_route_m": 77.7,
+  "rejected": true
+ },
+ "43.76469,-79.41452|43.76416,-79.41477|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.66282,-79.36634|43.66224,-79.36607|fence_lot": {
+  "status": "rejected",
+  "reason": "osm_shortcut:69m",
+  "osm_route_m": 68.5,
+  "rejected": true
+ },
+ "43.69099,-79.28274|43.69070,-79.28325|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:58m",
+  "osm_route_m": 58.2,
+  "rejected": true
+ },
+ "43.64009,-79.57450|43.64047,-79.57372|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.74231,-79.51457|43.74164,-79.51491|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.69663,-79.51801|43.69726,-79.51759|water_ravine": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.78079,-79.20432|43.78092,-79.20409|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:24m",
+  "osm_route_m": 24.0,
+  "rejected": true
+ },
+ "43.79806,-79.28662|43.79854,-79.28582|water_ravine": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.74786,-79.19102|43.74832,-79.19024|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:256m",
+  "osm_route_m": 256.0,
+  "rejected": true
+ },
+ "43.67984,-79.46750|43.67973,-79.46834|fence_lot": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.69746,-79.28312|43.69712,-79.28301|rail_corridor": {
+  "status": "rejected",
+  "reason": "osm_bridge:cycleway",
+  "rejected": true
+ },
+ "43.66018,-79.40096|43.65996,-79.40161|sidewalk_arterial": {
+  "status": "rejected",
+  "reason": "osm_shortcut:60m",
+  "osm_route_m": 59.9,
+  "rejected": true
+ },
+ "43.79165,-79.14070|43.79201,-79.14007|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.81441,-79.22202|43.81444,-79.22110|rail_corridor": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.67381,-79.50424|43.67428,-79.50360|water_ravine": {
+  "status": "rejected",
+  "reason": "osm_bridge:Scarlett Road",
+  "rejected": true
+ },
+ "43.68598,-79.30078|43.68550,-79.30092|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:55m",
+  "osm_route_m": 55.4,
+  "rejected": true
+ },
+ "43.67746,-79.53976|43.67797,-79.54035|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.72686,-79.52145|43.72687,-79.52088|fence_lot": {
+  "status": "rejected",
+  "reason": "osm_shortcut:47m",
+  "osm_route_m": 47.2,
+  "rejected": true
+ },
+ "43.81578,-79.22020|43.81571,-79.22113|rail_corridor": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.59923,-79.51412|43.59865,-79.51441|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:86m",
+  "osm_route_m": 86.1,
+  "rejected": true
+ },
+ "43.76291,-79.36990|43.76259,-79.36916|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.72606,-79.26756|43.72560,-79.26692|water_ravine": {
+  "status": "rejected",
+  "reason": "osm_bridge:Roebuck Connector",
+  "rejected": true
+ },
+ "43.69559,-79.36787|43.69484,-79.36791|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:255m",
+  "osm_route_m": 254.7,
+  "rejected": true
+ },
+ "43.64616,-79.48037|43.64619,-79.48004|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:29m",
+  "osm_route_m": 28.8,
+  "rejected": true
+ },
+ "43.69481,-79.49569|43.69494,-79.49601|fence_lot": {
+  "status": "rejected",
+  "reason": "osm_shortcut:66m",
+  "osm_route_m": 66.2,
+  "rejected": true
+ },
+ "43.72357,-79.47217|43.72350,-79.47254|rail_corridor": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.72835,-79.55353|43.72894,-79.55327|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:110m",
+  "osm_route_m": 109.7,
+  "rejected": true
+ },
+ "43.69683,-79.38792|43.69728,-79.38820|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.62962,-79.55988|43.63005,-79.55931|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:80m",
+  "osm_route_m": 80.1,
+  "rejected": true
+ },
+ "43.75340,-79.48248|43.75305,-79.48237|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:39m",
+  "osm_route_m": 39.4,
+  "rejected": true
+ },
+ "43.63478,-79.56933|43.63510,-79.56838|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.72021,-79.54162|43.72085,-79.54178|park_school": {
+  "status": "verified",
+  "reason": "osm_gap_confirmed",
+  "rejected": false
+ },
+ "43.74058,-79.56717|43.74020,-79.56647|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:87m",
+  "osm_route_m": 86.6,
+  "rejected": true
+ },
+ "43.81312,-79.22205|43.81341,-79.22256|rail_corridor": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.65475,-79.35803|43.65518,-79.35748|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:86m",
+  "osm_route_m": 86.2,
+  "rejected": true
+ },
+ "43.80133,-79.35712|43.80200,-79.35695|water_ravine": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.74223,-79.34343|43.74187,-79.34394|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.69970,-79.54812|43.70041,-79.54795|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:103m",
+  "osm_route_m": 102.8,
+  "rejected": true
+ },
+ "43.76483,-79.19349|43.76486,-79.19370|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:19m",
+  "osm_route_m": 19.0,
+  "rejected": true
+ },
+ "43.72871,-79.53666|43.72881,-79.53581|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:72m",
+  "osm_route_m": 71.9,
+  "rejected": true
+ },
+ "43.80753,-79.21121|43.80697,-79.21084|fence_lot": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.80925,-79.19043|43.80872,-79.18997|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.74393,-79.24377|43.74378,-79.24316|fence_lot": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.63295,-79.32276|43.63299,-79.32298|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:25m",
+  "osm_route_m": 24.9,
+  "rejected": true
+ },
+ "43.69171,-79.50322|43.69157,-79.50316|fence_lot": {
+  "status": "rejected",
+  "reason": "osm_shortcut:22m",
+  "osm_route_m": 22.2,
+  "rejected": true
+ },
+ "43.75609,-79.43218|43.75636,-79.43216|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:31m",
+  "osm_route_m": 31.2,
+  "rejected": true
+ },
+ "43.65548,-79.55111|43.65494,-79.55166|water_ravine": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.63170,-79.56765|43.63235,-79.56753|water_ravine": {
+  "status": "rejected",
+  "reason": "osm_bridge:Elmcrest Creek Trail",
+  "rejected": true
+ },
+ "43.67369,-79.45339|43.67361,-79.45355|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:27m",
+  "osm_route_m": 27.4,
+  "rejected": true
+ },
+ "43.63662,-79.46322|43.63677,-79.46401|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.70752,-79.43551|43.70770,-79.43574|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:27m",
+  "osm_route_m": 27.5,
+  "rejected": true
+ },
+ "43.63631,-79.53739|43.63647,-79.53754|fence_lot": {
+  "status": "rejected",
+  "reason": "osm_shortcut:50m",
+  "osm_route_m": 49.9,
+  "rejected": true
+ },
+ "43.78833,-79.25951|43.78869,-79.25859|fence_lot": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.64866,-79.32038|43.64813,-79.32094|park_school": {
+  "status": "verified",
+  "reason": "osm_gap_confirmed",
+  "rejected": false
+ },
+ "43.77779,-79.31912|43.77766,-79.31940|fence_lot": {
+  "status": "rejected",
+  "reason": "osm_shortcut:40m",
+  "osm_route_m": 39.5,
+  "rejected": true
+ },
+ "43.67106,-79.31307|43.67071,-79.31232|fence_lot": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.66132,-79.31958|43.66146,-79.32055|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:108m",
+  "osm_route_m": 108.0,
+  "rejected": true
+ },
+ "43.65467,-79.44744|43.65426,-79.44777|rail_corridor": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.68523,-79.30407|43.68470,-79.30409|rail_corridor": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.70204,-79.25502|43.70215,-79.25466|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:43m",
+  "osm_route_m": 42.9,
+  "rejected": true
+ },
+ "43.68268,-79.38363|43.68232,-79.38312|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.70313,-79.53177|43.70321,-79.53197|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:19m",
+  "osm_route_m": 18.7,
+  "rejected": true
+ },
+ "43.72618,-79.25604|43.72634,-79.25573|rail_corridor": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.64512,-79.47381|43.64507,-79.47353|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:24m",
+  "osm_route_m": 23.8,
+  "rejected": true
+ },
+ "43.68586,-79.38644|43.68617,-79.38563|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.74350,-79.52929|43.74318,-79.52945|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:40m",
+  "osm_route_m": 40.4,
+  "rejected": true
+ },
+ "43.80471,-79.20966|43.80426,-79.21015|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.62302,-79.55369|43.62348,-79.55393|rail_corridor": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.68312,-79.38606|43.68357,-79.38609|rail_corridor": {
+  "status": "rejected",
+  "reason": "osm_shortcut:160m",
+  "osm_route_m": 160.4,
+  "rejected": true
+ },
+ "43.81069,-79.20821|43.81090,-79.20842|fence_lot": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.68014,-79.38117|43.68001,-79.38051|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:55m",
+  "osm_route_m": 55.4,
+  "rejected": true
+ },
+ "43.76639,-79.18683|43.76659,-79.18751|fence_lot": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.72266,-79.44182|43.72254,-79.44192|fence_lot": {
+  "status": "rejected",
+  "reason": "osm_shortcut:41m",
+  "osm_route_m": 41.3,
+  "rejected": true
+ },
+ "43.75051,-79.50236|43.75004,-79.50231|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:53m",
+  "osm_route_m": 53.2,
+  "rejected": true
+ },
+ "43.81369,-79.21121|43.81361,-79.21117|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:15m",
+  "osm_route_m": 15.4,
+  "rejected": true
+ },
+ "43.69588,-79.53834|43.69623,-79.53897|water_ravine": {
+  "status": "rejected",
+  "reason": "osm_bridge:cycleway",
+  "rejected": true
+ },
+ "43.80646,-79.13397|43.80641,-79.13380|water_ravine": {
+  "status": "rejected",
+  "reason": "osm_bridge:Kingston Road",
+  "rejected": true
+ },
+ "43.65093,-79.35693|43.65025,-79.35677|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:78m",
+  "osm_route_m": 78.5,
+  "rejected": true
+ },
+ "43.78978,-79.14629|43.78990,-79.14699|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.67140,-79.48059|43.67157,-79.48037|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:34m",
+  "osm_route_m": 33.6,
+  "rejected": true
+ },
+ "43.79865,-79.28429|43.79890,-79.28391|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.75409,-79.52465|43.75429,-79.52390|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.75582,-79.21377|43.75583,-79.21347|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:30m",
+  "osm_route_m": 29.9,
+  "rejected": true
+ },
+ "43.77739,-79.45407|43.77738,-79.45437|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:39m",
+  "osm_route_m": 39.3,
+  "rejected": true
+ },
+ "43.80419,-79.37372|43.80384,-79.37416|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:162m",
+  "osm_route_m": 162.2,
+  "rejected": true
+ },
+ "43.76457,-79.50834|43.76443,-79.50829|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:26m",
+  "osm_route_m": 26.4,
+  "rejected": true
+ },
+ "43.81876,-79.28352|43.81865,-79.28299|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:63m",
+  "osm_route_m": 63.1,
+  "rejected": true
+ },
+ "43.79053,-79.14144|43.79032,-79.14102|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:88m",
+  "osm_route_m": 88.4,
+  "rejected": true
+ },
+ "43.64864,-79.47298|43.64818,-79.47301|fence_lot": {
+  "status": "rejected",
+  "reason": "osm_shortcut:119m",
+  "osm_route_m": 119.2,
+  "rejected": true
+ },
+ "43.81239,-79.21419|43.81290,-79.21377|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:78m",
+  "osm_route_m": 78.5,
+  "rejected": true
+ },
+ "43.74030,-79.52597|43.74000,-79.52506|sidewalk_arterial": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.68505,-79.46154|43.68518,-79.46212|rail_corridor": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.73773,-79.23176|43.73811,-79.23214|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.78455,-79.20667|43.78468,-79.20649|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:23m",
+  "osm_route_m": 23.1,
+  "rejected": true
+ },
+ "43.64240,-79.33657|43.64256,-79.33609|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:56m",
+  "osm_route_m": 55.7,
+  "rejected": true
+ },
+ "43.62597,-79.33116|43.62616,-79.33096|water_ravine": {
+  "status": "rejected",
+  "reason": "osm_bridge:Leslie Street Spit Trail",
+  "rejected": true
+ },
+ "43.74091,-79.24717|43.74126,-79.24679|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:57m",
+  "osm_route_m": 57.1,
+  "rejected": true
+ },
+ "43.81305,-79.26887|43.81260,-79.26886|fence_lot": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.81932,-79.26609|43.81895,-79.26560|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.65555,-79.50180|43.65589,-79.50227|water_ravine": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.77244,-79.18296|43.77259,-79.18338|fence_lot": {
+  "status": "rejected",
+  "reason": "osm_shortcut:51m",
+  "osm_route_m": 51.1,
+  "rejected": true
+ },
+ "43.77831,-79.13177|43.77831,-79.13239|rail_corridor": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.58860,-79.53165|43.58882,-79.53155|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ },
+ "43.64227,-79.45712|43.64241,-79.45750|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:226m",
+  "osm_route_m": 225.8,
+  "rejected": true
+ },
+ "43.68864,-79.36699|43.68842,-79.36764|water_ravine": {
+  "status": "rejected",
+  "reason": "osm_bridge:path",
+  "rejected": true
+ },
+ "43.64185,-79.32198|43.64227,-79.32156|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:69m",
+  "osm_route_m": 69.4,
+  "rejected": true
+ },
+ "43.80753,-79.17935|43.80748,-79.17909|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:27m",
+  "osm_route_m": 27.3,
+  "rejected": true
+ },
+ "43.68319,-79.52029|43.68314,-79.52009|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:19m",
+  "osm_route_m": 18.8,
+  "rejected": true
+ },
+ "43.68708,-79.51875|43.68675,-79.51856|park_school": {
+  "status": "rejected",
+  "reason": "osm_shortcut:41m",
+  "osm_route_m": 40.8,
+  "rejected": true
+ },
+ "43.79773,-79.17942|43.79790,-79.17899|park_school": {
+  "status": "verified",
+  "reason": "osm_verified",
+  "rejected": false
+ }
+}

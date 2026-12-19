@@ -1,0 +1,47 @@
+{
+  "project": "The Missing 50 Metres (Toronto)",
+  "fetched_at": "2026-12-19T22:18:36.855680+00:00",
+  "projection": {
+    "type": "equirectangular_tangent_plane",
+    "LAT0": 43.7,
+    "LON0": -79.4,
+    "M_PER_DEG_LAT": 111132.0,
+    "M_PER_DEG_LON": 80480.70268265312,
+    "WALK_SPEED_MPS": 1.25,
+    "TILE_SIZE_M": 500.0
+  },
+  "counts": {
+    "pedestrian_edges": 87105,
+    "centreline_edges": 64374,
+    "waterbodies": 409,
+    "railway_lines": 7508,
+    "railway_active_tracks": 5027,
+    "green_spaces": 3291,
+    "neighbourhoods": 158,
+    "total_pop_2021": 2761290,
+    "ttc_stops": 9286,
+    "ttc_rapid_lines": 15,
+    "schools": 1173,
+    "libraries": 101,
+    "parks_rec": 1805,
+    "apartment_buildings": 3527,
+    "parcels": 498622,
+    "parcel_tiles": 2844,
+    "buildings": 557767,
+    "building_tiles": 2654
+  },
+  "layers": [
+    "apartment_buildings.json",
+    "centreline_edges.json",
+    "green_spaces.json",
+    "libraries.json",
+    "neighbourhoods.json",
+    "parks_rec.json",
+    "pedestrian_edges.json",
+    "railways.json",
+    "schools.json",
+    "ttc_rapid_lines.json",
+    "ttc_stops.json",
+    "waterbodies.json"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "nodes": 64708,
+  "edges": 87096,
+  "laneway_only_nodes": 2355,
+  "components": 10,
+  "main_component_nodes": 64412,
+  "neighbourhoods": 158,
+  "total_pop_2021": 2761290,
+  "total_allocated_pop": 2761719.8,
+  "apartment_units": 322707,
+  "apartment_buildings_geocoded": 3527,
+  "projection": {
+    "LAT0": 43.7,
+    "LON0": -79.4,
+    "M_PER_DEG_LAT": 111132.0,
+    "M_PER_DEG_LON": 80480.70268265312,
+    "WALK_SPEED_MPS": 1.25
+  }
+}
