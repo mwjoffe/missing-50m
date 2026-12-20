@@ -34,7 +34,7 @@ jobs:
 
       - name: Sync web assets and static tile URLs
         run: |
-          cp main/web/index.html main/web/styles.css main/web/map.js main/web/app.js pages/
+          cp main/web/index.html main/web/paper.html main/web/styles.css main/web/map.js main/web/app.js pages/
           rm -rf pages/fonts
           cp -r main/web/fonts pages/fonts
           cp main/data/processed/city_overview.json pages/data/overview.json
