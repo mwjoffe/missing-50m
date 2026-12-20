@@ -128,12 +128,24 @@ def test_live_http_endpoints() -> None:
         if health["gaps"] > 0:
             _assert(r.status_code == 200, f"/api/gap/{gap_id} returned {r.status_code}")
             detail = r.json()
-            for key in ("gap", "detour_route", "shortcut_line", "before_isochrone", "after_isochrone", "unlocked_destinations", "local_layers"):
+            for key in ("gap", "detour_route", "shortcut_line", "before_isochrone", "after_isochrone", "before_reach", "after_reach", "unlocked_destinations", "local_layers"):
                 _assert(key in detail, f"gap detail missing {key}")
+            for rk in ("before_reach", "after_reach"):
+                bundle = detail[rk]
+                for m in ("5", "10", "15"):
+                    _assert(m in bundle and isinstance(bundle[m], list), f"{rk} missing '{m}'")
+                    if bundle[m]:
+                        seg = bundle[m][0]
+                        _assert(isinstance(seg, list) and len(seg) == 4, f"{rk}['{m}'] seg must be [x1,y1,x2,y2]")
+            _assert(
+                len(detail["after_reach"]["10"]) >= len(detail["before_reach"]["10"]),
+                "Expected after_reach['10'] >= before_reach['10']",
+            )
             print(
                 f"[PASS] GET /api/gap/{gap_id} -> detour={detail['detour_route']['length_m']}m, "
                 f"buildings={len(detail['local_layers']['buildings'])}, "
-                f"unlocked={len(detail['unlocked_destinations'])}"
+                f"unlocked={len(detail['unlocked_destinations'])}, "
+                f"reach10={len(detail['before_reach']['10'])}->{len(detail['after_reach']['10'])}"
             )
             # Unknown gap -> 404
             r404 = requests.get(f"{base}/api/gap/gap-9999", timeout=5)
@@ -182,10 +194,15 @@ def test_live_http_endpoints() -> None:
             _assert(re_resp.status_code == 200, f"/api/evaluate-links returned {re_resp.status_code}")
             body = re_resp.json()
             _assert(body.get("ok") is True and len(body.get("links", [])) == 1, "Invalid evaluate-links response")
+            for rk in ("before_reach", "after_reach"):
+                _assert(rk in body and all(m in body[rk] and isinstance(body[rk][m], list) for m in ("5", "10", "15")), f"evaluate-links missing valid {rk}")
             times_ms.append(elapsed)
             server_times_ms.append(body.get("elapsed_ms", elapsed))
         med_srv = sorted(server_times_ms)[len(server_times_ms) // 2]
-        print(f"[PASS] POST /api/evaluate-links -> median server={med_srv:.2f}ms (roundtrip={sorted(times_ms)[2]:.2f}ms)")
+        print(
+            f"[PASS] POST /api/evaluate-links -> median server={med_srv:.2f}ms (roundtrip={sorted(times_ms)[2]:.2f}ms), "
+            f"reach10={len(body['before_reach']['10'])}->{len(body['after_reach']['10'])}"
+        )
         _assert(med_srv < 30.0, f"Expected evaluate-links median server time < 30 ms, got {med_srv:.2f} ms")
 
         # Bad JSON -> 400

@@ -1,4 +1,4 @@
-// Pure-SVG interactive map stage, camera fly-to, <mask> walk-area diff, and slippy satellite tiles.
+// Pure-SVG interactive map stage, camera fly-to, network walk-shed <mask>, street hierarchy, labels, and slippy satellite tiles.
 import {
   latLonToXY,
   xyToLatLon,
@@ -18,8 +18,8 @@ function el(tag, attrs = {}) {
   return node;
 }
 
-// Flexible geometry extractors so backend & pipeline shapes both work seamlessly.
-// NOTE: SVG Y increases downward while local Toronto Y increases northward, so we invert Y (-y).
+// Flexible geometry extractors — supports pipeline `pts`/`rings`/`ring` AND backend `xy`.
+// SVG Y increases downward while local Toronto Y increases northward, so we invert Y (-y).
 function ptsToPath(pts, close = false) {
   if (!Array.isArray(pts) || pts.length < 2) return "";
   let d = "";
@@ -34,9 +34,20 @@ function ptsToPath(pts, close = false) {
   return d;
 }
 
+function segsToPath(segs) {
+  if (!Array.isArray(segs) || !segs.length) return "";
+  let d = "";
+  for (let i = 0; i < segs.length; i++) {
+    const s = segs[i];
+    if (!s || s.length < 4) continue;
+    d += `M${s[0].toFixed(1)},${(-s[1]).toFixed(1)}L${s[2].toFixed(1)},${(-s[3]).toFixed(1)}`;
+  }
+  return d;
+}
+
 function getPolyline(item) {
   if (Array.isArray(item)) return item;
-  return item?.pts || item?.coords || item?.line || null;
+  return item?.xy || item?.pts || item?.coords || item?.line || null;
 }
 
 function getRings(item) {
@@ -45,6 +56,10 @@ function getRings(item) {
     if (item.length === 0) return [];
     if (typeof item[0]?.[0] === "number") return [item];
     return item;
+  }
+  if (Array.isArray(item.xy)) {
+    if (item.xy.length === 0) return [];
+    return typeof item.xy[0]?.[0] === "number" ? [item.xy] : item.xy;
   }
   if (Array.isArray(item.rings)) return item.rings;
   if (Array.isArray(item.ring)) return [item.ring];
@@ -77,7 +92,7 @@ function getBounds(pts) {
   for (const p of pts) {
     if (!p || p.length < 2) continue;
     const x = p[0];
-    const y = -p[1]; // SVG coords
+    const y = -p[1];
     if (x < minX) minX = x;
     if (x > maxX) maxX = x;
     if (y < minY) minY = y;
@@ -103,6 +118,21 @@ function chooseScale(metersPerPx) {
   return { px, label };
 }
 
+function streetTier(cls) {
+  const c = String(cls || "").toLowerCase();
+  if (c.includes("major arterial") || c.includes("expressway")) return "major";
+  if (c.includes("minor arterial") || c.includes("collector") || c.includes("busway")) return "collector";
+  if (c.includes("local") || c.includes("access") || c.includes("pending") || c === "") return "local";
+  if (c.includes("laneway") || c.includes("trail") || c.includes("walkway") || c.includes("path")) return "minor";
+  return "skip";
+}
+
+function cleanStreetName(name) {
+  return String(name || "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export class Missing50mMap {
   constructor(svgEl, stageEl, callbacks = {}) {
     this.svg = svgEl;
@@ -122,17 +152,21 @@ export class Missing50mMap {
       rail: svgEl.querySelector("#layer-rail"),
       rapid: svgEl.querySelector("#layer-rapid"),
       walkArea: svgEl.querySelector("#layer-walk-area"),
+      streetLabels: svgEl.querySelector("#layer-street-labels"),
       routes: svgEl.querySelector("#layer-routes"),
       customLinks: svgEl.querySelector("#layer-custom-links"),
       destinations: svgEl.querySelector("#layer-destinations"),
       gaps: svgEl.querySelector("#layer-gaps"),
       drawPreview: svgEl.querySelector("#layer-draw-preview"),
       maskCutout: svgEl.querySelector("#mask-before-cutout"),
+      maskLinesCutout: svgEl.querySelector("#mask-before-lines-cutout"),
     };
 
     this.scaleLineEl = document.getElementById("scale-line");
     this.scaleLabelEl = document.getElementById("scale-label");
     this.tooltipEl = document.getElementById("map-tooltip");
+    this.legendSiteEl = document.getElementById("legend-site");
+    this.legendOverviewEl = document.getElementById("legend-overview");
 
     // Camera in SVG local metres (y = -north_m)
     this.cam = { cx: -2500, cy: 5500, width: 32000 };
@@ -141,6 +175,7 @@ export class Missing50mMap {
     this.lastObservedHeight = 0;
     this.rafId = null;
     this.tileDebounce = null;
+    this.labelDebounce = null;
     this.activeTileEls = new Map();
 
     // State references
@@ -160,6 +195,7 @@ export class Missing50mMap {
     this.overviewData = null;
     this.gapDetail = null;
     this.areaBundle = null;
+    this.activeLocal = null;
     this.allGaps = [];
     this.activeGapId = null;
     this.unlockedList = [];
@@ -189,7 +225,6 @@ export class Missing50mMap {
   }
 
   _bindEvents() {
-    // Guard ResizeObserver so mobile viewport height changes don't cancel fly-to animations
     this.resizeObserver = new ResizeObserver((entries) => {
       const rect = entries[0]?.contentRect;
       if (!rect || rect.width < 10 || rect.height < 10) return;
@@ -202,7 +237,6 @@ export class Missing50mMap {
 
       const isMobile = window.innerWidth <= 768;
       if (isMobile && !wChanged && hChanged) {
-        // Height-only change on mobile (browser chrome / keyboard) — keep animation alive
         this.applyCamera({ skipTiles: true });
         return;
       }
@@ -247,7 +281,6 @@ export class Missing50mMap {
       const dy = e.clientY - this.pointer.startY;
       const dist = Math.hypot(dx, dy);
 
-      // Capture pointer ONLY after exceeding 4 px threshold so SVG pin clicks work cleanly
       if (!this.pointer.dragging && dist > 4) {
         this.pointer.dragging = true;
         this.cancelFly();
@@ -285,10 +318,10 @@ export class Missing50mMap {
 
       if (wasDragging) {
         this._scheduleTiles();
+        this._scheduleLabels();
         return;
       }
 
-      // Click (not drag)
       if (this.drawMode) {
         const pt = this.clientToSVG(e.clientX, e.clientY);
         const xy = [pt.x, -pt.y];
@@ -359,6 +392,7 @@ export class Missing50mMap {
       } else {
         this.rafId = null;
         this._scheduleTiles();
+        this._scheduleLabels();
       }
     };
     this.rafId = requestAnimationFrame(step);
@@ -375,7 +409,6 @@ export class Missing50mMap {
   fitActiveSite() {
     if (this.gapDetail?.detour_route) {
       const pts = getPolyline(this.gapDetail.detour_route) || [];
-      const b = getBounds(pts);
       const extra = [];
       const sc = this.gapDetail.shortcut_line;
       if (sc?.coords) extra.push(...sc.coords);
@@ -383,15 +416,12 @@ export class Missing50mMap {
       const allPts = [...pts, ...extra];
       if (allPts.length >= 2) {
         const bb = getBounds(allPts);
-        const spanX = Math.max(420, bb.maxX - bb.minX);
-        const spanY = Math.max(420, bb.maxY - bb.minY);
+        const spanX = Math.max(460, bb.maxX - bb.minX);
+        const spanY = Math.max(460, bb.maxY - bb.minY);
         const aspect = this.viewport.h / Math.max(1, this.viewport.w);
-        const width = Math.max(spanX * 1.95, (spanY * 1.95) / Math.max(0.4, aspect));
-        this.flyTo((bb.minX + bb.maxX) / 2, (bb.minY + bb.maxY) / 2, clamp(width, 650, 4200), 460);
+        const width = Math.max(spanX * 2.25, (spanY * 2.15) / Math.max(0.4, aspect));
+        this.flyTo((bb.minX + bb.maxX) / 2, (bb.minY + bb.maxY) / 2, clamp(width, 750, 4200), 460);
         return;
-      }
-      if (Number.isFinite(b.minX)) {
-        this.flyTo((b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2, 1400, 460);
       }
     }
   }
@@ -406,15 +436,22 @@ export class Missing50mMap {
     if (this.scaleLabelEl) this.scaleLabelEl.textContent = sc.label;
 
     this._rescalePins();
+    this._renderRoutes(); // keep A/B label offsets crisp at current zoom
 
     if (!skipTiles) {
       this._scheduleTiles();
+      this._scheduleLabels();
     }
   }
 
   _scheduleTiles() {
     if (this.tileDebounce) clearTimeout(this.tileDebounce);
     this.tileDebounce = setTimeout(() => this._renderTiles(), 40);
+  }
+
+  _scheduleLabels() {
+    if (this.labelDebounce) clearTimeout(this.labelDebounce);
+    this.labelDebounce = setTimeout(() => this._renderStreetLabels(), 60);
   }
 
   _renderTiles() {
@@ -432,12 +469,11 @@ export class Missing50mMap {
     const northWest = xyToLatLon(vb.x, -vb.y);
     const southEast = xyToLatLon(vb.x + vb.w, -(vb.y + vb.h));
 
-    // Estimate Web Mercator zoom from meters-per-pixel
     const mpp = vb.w / Math.max(1, this.viewport.w);
     const rawZ = Math.log2((156543.03392 * Math.cos((43.7 * Math.PI) / 180)) / Math.max(0.05, mpp));
     const z = clamp(Math.round(rawZ), 11, 19);
 
-    // At z <= 14, ALWAYS request sat even when 2025 Aerial 8 cm is selected; at z >= 15, request ortho
+    // At z <= 14, request sat even when 2025 Aerial 8 cm is selected; at z >= 15, request ortho
     const src = this.basemap === "ortho" && z >= 15 ? "ortho" : "sat";
 
     const xMin = Math.floor(lonToTileX(northWest.lon, z));
@@ -445,7 +481,6 @@ export class Missing50mMap {
     const yMin = Math.floor(latToTileY(northWest.lat, z));
     const yMax = Math.floor(latToTileY(southEast.lat, z));
 
-    // Cap tile count to keep DOM lean
     if ((xMax - xMin + 1) * (yMax - yMin + 1) > 64) {
       return;
     }
@@ -478,7 +513,6 @@ export class Missing50mMap {
       }
     }
 
-    // Remove out-of-view tiles
     for (const [k, node] of this.activeTileEls.entries()) {
       if (!needed.has(k)) {
         node.remove();
@@ -486,7 +520,6 @@ export class Missing50mMap {
       }
     }
 
-    // Slight darkening scrim for crisp vector contrast over imagery
     this.g.satTint.appendChild(
       el("rect", {
         x: (vb.x - vb.w * 0.2).toFixed(1),
@@ -504,15 +537,19 @@ export class Missing50mMap {
     this.basemap = mode;
     this._renderVectorStyles();
     this._renderTiles();
+    this._renderStreetLabels();
   }
 
   setMode(mode) {
     this.mode = mode;
+    if (this.legendSiteEl) this.legendSiteEl.hidden = mode === "overview";
+    if (this.legendOverviewEl) this.legendOverviewEl.hidden = mode !== "overview";
     this._renderWalkArea();
     this._renderRoutes();
     this._renderDestinations();
     this._renderGapPins();
     this._renderVectorVisibility();
+    this._renderStreetLabels();
   }
 
   setShedOptions(shedMode, walkMinutes) {
@@ -536,20 +573,24 @@ export class Missing50mMap {
   setGapDetail(detail, unlockedList) {
     this.gapDetail = detail;
     this.areaBundle = null;
+    this.activeLocal = detail?.local_layers || null;
     this.activeGapId = detail?.gap?.id || null;
     this.unlockedList = unlockedList || [];
-    this._renderLocalLayers(detail?.local_layers || null);
+    this._renderLocalLayers(this.activeLocal);
     this._renderWalkArea();
     this._renderRoutes();
     this._renderDestinations();
     this._renderGapPins();
     this._renderVectorVisibility();
+    this._renderStreetLabels();
   }
 
   setAreaBundle(bundle) {
     this.areaBundle = bundle;
-    this._renderLocalLayers(bundle?.local_layers || null);
+    this.activeLocal = bundle?.local_layers || null;
+    this._renderLocalLayers(this.activeLocal);
     this._renderVectorVisibility();
+    this._renderStreetLabels();
   }
 
   setDrawState({ drawMode, pendingPointA, customLinks, customResult, unlockedList }) {
@@ -576,8 +617,9 @@ export class Missing50mMap {
     this.g.water.style.display = v.parksWater && !isSat ? "" : "none";
     this.g.destinations.style.display = v.destinations && this.mode === "site" ? "" : "none";
     this.g.neighbourhoods.style.display = isSat ? "none" : "";
-    this.g.streets.style.display = isSat ? "none" : "";
-    this.g.pedestrian.style.display = isSat ? "none" : "";
+    this.g.streets.style.display = !isSat && this.mode === "site" ? "" : "none";
+    this.g.pedestrian.style.display = !isSat && this.mode === "site" ? "" : "none";
+    this.g.streetLabels.style.display = this.mode === "site" ? "" : "none";
     this.g.expressways.style.display = isSat ? "none" : "";
   }
 
@@ -585,7 +627,7 @@ export class Missing50mMap {
     this._renderVectorVisibility();
     const isSat = this.basemap === "sat" || this.basemap === "ortho";
     this.g.buildings.setAttribute("opacity", isSat ? "0.22" : "1");
-    this.g.rail.setAttribute("opacity", isSat ? "0.7" : "1");
+    this.g.rail.setAttribute("opacity", isSat ? "0.75" : "1");
   }
 
   _renderOverviewLayers() {
@@ -597,16 +639,15 @@ export class Missing50mMap {
       const d = ringsToPath(w);
       if (d) {
         this.g.water.appendChild(
-          el("path", { d, fill: "#DDE8F0", stroke: "#C2D3E0", "stroke-width": 8, "fill-rule": "evenodd" })
+          el("path", { d, fill: "#D9E6F0", stroke: "#BDD0DF", "stroke-width": 8, "fill-rule": "evenodd" })
         );
       }
     }
     for (const r of layers.rivers || []) {
-      const pts = getPolyline(r);
-      const d = ptsToPath(pts);
+      const d = ptsToPath(getPolyline(r));
       if (d) {
         this.g.water.appendChild(
-          el("path", { d, fill: "none", stroke: "#C6D8E6", "stroke-width": 16, "stroke-linecap": "round" })
+          el("path", { d, fill: "none", stroke: "#C2D5E4", "stroke-width": 16, "stroke-linecap": "round" })
         );
       }
     }
@@ -616,7 +657,7 @@ export class Missing50mMap {
       const d = ringsToPath(p);
       if (d) {
         this.g.parks.appendChild(
-          el("path", { d, fill: "#E6EFE7", stroke: "none", "fill-rule": "evenodd" })
+          el("path", { d, fill: "#E3EDE3", stroke: "none", "fill-rule": "evenodd" })
         );
       }
     }
@@ -626,7 +667,7 @@ export class Missing50mMap {
       const d = ringsToPath(n);
       if (d) {
         this.g.neighbourhoods.appendChild(
-          el("path", { d, fill: "none", stroke: "#E4E7EC", "stroke-width": 16, "vector-effect": "non-scaling-stroke" })
+          el("path", { d, fill: "none", stroke: "#DFE4EB", "stroke-width": 1, "vector-effect": "non-scaling-stroke" })
         );
       }
     }
@@ -636,7 +677,7 @@ export class Missing50mMap {
       const d = ptsToPath(getPolyline(ex));
       if (d) {
         this.g.expressways.appendChild(
-          el("path", { d, fill: "none", stroke: "#D0D5DD", "stroke-width": 2.2, "vector-effect": "non-scaling-stroke" })
+          el("path", { d, fill: "none", stroke: "#C7CFD9", "stroke-width": 2.4, "vector-effect": "non-scaling-stroke" })
         );
       }
     }
@@ -646,7 +687,7 @@ export class Missing50mMap {
       const d = ptsToPath(getPolyline(rl));
       if (d) {
         this.g.rail.appendChild(
-          el("path", { d, fill: "none", stroke: "#98A2B3", "stroke-width": 1.1, "stroke-dasharray": "4 3", "vector-effect": "non-scaling-stroke" })
+          el("path", { d, fill: "none", stroke: "#98A2B3", "stroke-width": 1.15, "stroke-dasharray": "4 3", "vector-effect": "non-scaling-stroke" })
         );
       }
     }
@@ -656,7 +697,7 @@ export class Missing50mMap {
       const d = ptsToPath(getPolyline(rp));
       if (d) {
         this.g.rapid.appendChild(
-          el("path", { d, fill: "none", stroke: "#667085", "stroke-width": 1.4, opacity: "0.55", "vector-effect": "non-scaling-stroke" })
+          el("path", { d, fill: "none", stroke: "#667085", "stroke-width": 1.4, opacity: "0.45", "vector-effect": "non-scaling-stroke" })
         );
       }
     }
@@ -672,38 +713,87 @@ export class Missing50mMap {
 
     if (!local) return;
 
-    // Combine local parks/water on top of overview if provided
+    // 1. Soft architectural building massing shaded subtly by height (h)
     const bldgs = local.buildings || [];
     if (bldgs.length) {
-      let bd = "";
+      let dLow = "";
+      let dMid = "";
+      let dTall = "";
       for (const b of bldgs) {
         const d = ringsToPath(b);
-        if (d) bd += d;
+        if (!d) continue;
+        const h = Number(b?.h || 0);
+        if (h >= 18) dTall += d;
+        else if (h >= 10) dMid += d;
+        else dLow += d;
       }
-      if (bd) {
+      if (dLow) {
         this.g.buildings.appendChild(
-          el("path", { d: bd, fill: "#EBEEF2", stroke: "#D5DAE1", "stroke-width": 0.6, "vector-effect": "non-scaling-stroke" })
+          el("path", { d: dLow, fill: "#EBEEF2", stroke: "#DAE0E8", "stroke-width": 0.45, "vector-effect": "non-scaling-stroke" })
+        );
+      }
+      if (dMid) {
+        this.g.buildings.appendChild(
+          el("path", { d: dMid, fill: "#E1E6ED", stroke: "#CFD7E1", "stroke-width": 0.55, "vector-effect": "non-scaling-stroke" })
+        );
+      }
+      if (dTall) {
+        this.g.buildings.appendChild(
+          el("path", { d: dTall, fill: "#D4DCE5", stroke: "#BFC9D6", "stroke-width": 0.65, "vector-effect": "non-scaling-stroke" })
         );
       }
     }
 
+    // 2. Proper street hierarchy (arterials heavier, collectors medium, locals crisp white+casing, laneways faint)
     const streets = local.streets || [];
     if (streets.length) {
-      let sd = "";
+      let dMajor = "";
+      let dCollector = "";
+      let dLocal = "";
+      let dMinor = "";
       for (const s of streets) {
+        const tier = streetTier(s?.cls);
+        if (tier === "skip") continue;
         const d = ptsToPath(getPolyline(s));
-        if (d) sd += d;
+        if (!d) continue;
+        if (tier === "major") dMajor += d;
+        else if (tier === "collector") dCollector += d;
+        else if (tier === "local") dLocal += d;
+        else dMinor += d;
       }
-      if (sd) {
+
+      if (dMinor) {
         this.g.streets.appendChild(
-          el("path", { d: sd, fill: "none", stroke: "#FFFFFF", "stroke-width": 3.2, "stroke-linecap": "round", "vector-effect": "non-scaling-stroke" })
+          el("path", { d: dMinor, fill: "none", stroke: "#D4DBE4", "stroke-width": 0.8, "stroke-linecap": "round", opacity: "0.7", "vector-effect": "non-scaling-stroke" })
+        );
+      }
+      if (dLocal) {
+        this.g.streets.appendChild(
+          el("path", { d: dLocal, fill: "none", stroke: "#CDD5DF", "stroke-width": 2.9, "stroke-linecap": "round", "vector-effect": "non-scaling-stroke" })
         );
         this.g.streets.appendChild(
-          el("path", { d: sd, fill: "none", stroke: "#D5DAE1", "stroke-width": 0.9, "stroke-linecap": "round", "vector-effect": "non-scaling-stroke" })
+          el("path", { d: dLocal, fill: "none", stroke: "#FFFFFF", "stroke-width": 1.7, "stroke-linecap": "round", "vector-effect": "non-scaling-stroke" })
+        );
+      }
+      if (dCollector) {
+        this.g.streets.appendChild(
+          el("path", { d: dCollector, fill: "none", stroke: "#BEC8D5", "stroke-width": 4.4, "stroke-linecap": "round", "vector-effect": "non-scaling-stroke" })
+        );
+        this.g.streets.appendChild(
+          el("path", { d: dCollector, fill: "none", stroke: "#FFFFFF", "stroke-width": 2.8, "stroke-linecap": "round", "vector-effect": "non-scaling-stroke" })
+        );
+      }
+      if (dMajor) {
+        this.g.streets.appendChild(
+          el("path", { d: dMajor, fill: "none", stroke: "#AEB9C7", "stroke-width": 6.4, "stroke-linecap": "round", "vector-effect": "non-scaling-stroke" })
+        );
+        this.g.streets.appendChild(
+          el("path", { d: dMajor, fill: "none", stroke: "#F9FAFC", "stroke-width": 4.4, "stroke-linecap": "round", "vector-effect": "non-scaling-stroke" })
         );
       }
     }
 
+    // 3. Pedestrian network sidewalks/trails (subtle hairline so routes stand out cleanly)
     const ped = local.pedestrian || local.pedestrian_paths || [];
     if (ped.length) {
       let pd = "";
@@ -713,21 +803,211 @@ export class Missing50mMap {
       }
       if (pd) {
         this.g.pedestrian.appendChild(
-          el("path", { d: pd, fill: "none", stroke: "#98A2B3", "stroke-width": 0.9, opacity: "0.75", "vector-effect": "non-scaling-stroke" })
+          el("path", { d: pd, fill: "none", stroke: "#9AA4B2", "stroke-width": 0.65, opacity: "0.42", "vector-effect": "non-scaling-stroke" })
         );
       }
+    }
+  }
+
+  _renderStreetLabels() {
+    this.g.streetLabels.innerHTML = "";
+    if (this.mode !== "site" || !this.activeLocal?.streets?.length) return;
+
+    const vb = this.getViewBox();
+    const mpp = vb.w / Math.max(1, this.viewport.w);
+    // Show street labels only at site zoom levels
+    if (mpp > 3.6) return;
+
+    const isSat = this.basemap === "sat" || this.basemap === "ortho";
+    const candidates = [];
+    const pad = 40;
+
+    for (const s of this.activeLocal.streets) {
+      const name = cleanStreetName(s?.name);
+      if (!name || name.length < 3) continue;
+      const tier = streetTier(s?.cls);
+      if (tier === "skip" || tier === "minor") continue;
+      if (mpp > 1.8 && tier === "local") continue;
+
+      const pts = getPolyline(s);
+      if (!pts || pts.length < 2) continue;
+
+      // Pick longest visible segment of this street
+      let bestLen = 0;
+      let bestSeg = null;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const x1 = pts[i][0];
+        const y1 = -pts[i][1];
+        const x2 = pts[i + 1][0];
+        const y2 = -pts[i + 1][1];
+        const mx = (x1 + x2) / 2;
+        const my = (y1 + y2) / 2;
+        if (mx < vb.x - pad || mx > vb.x + vb.w + pad || my < vb.y - pad || my > vb.y + vb.h + pad) continue;
+        const len = Math.hypot(x2 - x1, y2 - y1);
+        if (len > bestLen) {
+          bestLen = len;
+          bestSeg = { x1, y1, x2, y2, mx, my, len };
+        }
+      }
+      if (!bestSeg || bestSeg.len / mpp < 52) continue;
+
+      const priority = tier === "major" ? 3 : tier === "collector" ? 2 : 1;
+      candidates.push({ name, tier, priority, ...bestSeg });
+    }
+
+    candidates.sort((a, b) => b.priority - a.priority || b.len - a.len);
+
+    const usedNames = new Set();
+    const placedBoxes = [];
+    const maxLabels = 22;
+    let placedLabels = 0;
+
+    // Reserve screen boxes for destination markers & shortcut A/B pins so labels never run under them
+    for (const d of this.unlockedList || []) {
+      if (typeof d.x !== "number" || typeof d.y !== "number") continue;
+      const sx = ((d.x - vb.x) / vb.w) * this.viewport.w;
+      const sy = ((-d.y - vb.y) / vb.h) * this.viewport.h;
+      if (sx < -20 || sx > this.viewport.w + 20 || sy < -20 || sy > this.viewport.h + 20) continue;
+      placedBoxes.push({ sx, sy, halfW: 12, halfH: 12 });
+    }
+    const sc = this.gapDetail?.shortcut_line;
+    const scPts = Array.isArray(sc) ? sc : sc?.coords || (sc?.a && sc?.b ? [sc.a, sc.b] : null);
+    if (scPts && scPts.length >= 2) {
+      for (const pt of [scPts[0], scPts[scPts.length - 1]]) {
+        const sx = ((pt[0] - vb.x) / vb.w) * this.viewport.w;
+        const sy = ((-pt[1] - vb.y) / vb.h) * this.viewport.h;
+        placedBoxes.push({ sx, sy, halfW: 26, halfH: 26 });
+      }
+    }
+
+    for (const c of candidates) {
+      if (placedLabels >= maxLabels) break;
+      if (usedNames.has(c.name)) continue;
+
+      const fontSizePx = c.tier === "major" ? 10.5 : c.tier === "collector" ? 9.5 : 8.5;
+      const sx = ((c.mx - vb.x) / vb.w) * this.viewport.w;
+      const sy = ((c.my - vb.y) / vb.h) * this.viewport.h;
+      const halfW = (c.name.length * fontSizePx * 0.34) + 8;
+      const halfH = fontSizePx * 0.9 + 5;
+
+      // Keep clear of map edges & bottom scale/legend
+      if (sx < 40 || sx > this.viewport.w - 48 || sy < 24 || sy > this.viewport.h - 46) continue;
+
+      let collides = false;
+      for (const b of placedBoxes) {
+        if (Math.abs(sx - b.sx) < halfW + b.halfW && Math.abs(sy - b.sy) < halfH + b.halfH) {
+          collides = true;
+          break;
+        }
+      }
+      if (collides) continue;
+
+      let angle = (Math.atan2(c.y2 - c.y1, c.x2 - c.x1) * 180) / Math.PI;
+      if (angle > 90) angle -= 180;
+      if (angle < -90) angle += 180;
+
+      const txt = el("text", {
+        x: c.mx.toFixed(1),
+        y: c.my.toFixed(1),
+        transform: `rotate(${angle.toFixed(1)} ${c.mx.toFixed(1)} ${c.my.toFixed(1)})`,
+        "text-anchor": "middle",
+        "dominant-baseline": "central",
+        "font-family": "Inter, system-ui, sans-serif",
+        "font-size": (fontSizePx * mpp).toFixed(2),
+        "font-weight": c.tier === "major" ? 600 : 500,
+        "letter-spacing": (0.04 * fontSizePx * mpp).toFixed(2),
+        fill: isSat ? "rgba(255,255,255,0.92)" : c.tier === "major" ? "#374151" : "#5B6472",
+        stroke: isSat ? "rgba(15,17,21,0.8)" : "rgba(255,255,255,0.92)",
+        "stroke-width": (2.6 * mpp).toFixed(2),
+        "stroke-linejoin": "round",
+        "paint-order": "stroke",
+        "pointer-events": "none",
+      });
+      txt.textContent = c.tier === "major" ? c.name.toUpperCase() : c.name;
+      this.g.streetLabels.appendChild(txt);
+
+      usedNames.add(c.name);
+      placedBoxes.push({ sx, sy, halfW, halfH });
+      placedLabels += 1;
     }
   }
 
   _renderWalkArea() {
     this.g.walkArea.innerHTML = "";
     this.g.maskCutout.setAttribute("d", "");
+    this.g.maskLinesCutout.setAttribute("d", "");
 
     if (this.mode !== "site" && !this.drawMode) return;
 
     const source = this.drawMode && this.customResult ? this.customResult : this.gapDetail;
     if (!source) return;
 
+    const key = String(this.walkMinutes);
+    const beforeSegs = source.before_reach?.[key];
+    const afterSegs = source.after_reach?.[key];
+    const isSat = this.basemap === "sat" || this.basemap === "ortho";
+
+    // Preferred: clean network-based street halos from before_reach / after_reach
+    if (Array.isArray(beforeSegs) || Array.isArray(afterSegs)) {
+      const beforeD = segsToPath(beforeSegs || []);
+      const afterD = segsToPath(afterSegs || []);
+
+      if (beforeD) {
+        // Very light "today" reach wash so streets & buildings stay crisp and teal new reach is the focus
+        this.g.walkArea.appendChild(
+          el("path", {
+            d: beforeD,
+            fill: "none",
+            stroke: isSat ? "rgba(255, 255, 255, 0.13)" : "rgba(15, 17, 21, 0.045)",
+            "stroke-width": 44,
+            "stroke-linecap": "round",
+            "pointer-events": "none",
+          })
+        );
+        this.g.walkArea.appendChild(
+          el("path", {
+            d: beforeD,
+            fill: "none",
+            stroke: isSat ? "rgba(255, 255, 255, 0.32)" : "rgba(15, 17, 21, 0.14)",
+            "stroke-width": 1.1,
+            "stroke-linecap": "round",
+            "vector-effect": "non-scaling-stroke",
+            "pointer-events": "none",
+          })
+        );
+      }
+
+      if (this.shedMode === "after" && afterD) {
+        this.g.maskLinesCutout.setAttribute("d", beforeD || "");
+        this.g.walkArea.appendChild(
+          el("path", {
+            d: afterD,
+            fill: "none",
+            stroke: isSat ? "rgba(20, 184, 166, 0.42)" : "rgba(15, 118, 110, 0.28)",
+            "stroke-width": 52,
+            "stroke-linecap": "round",
+            mask: "url(#mask-new-walk-lines)",
+            "pointer-events": "none",
+          })
+        );
+        // Subtle crisp centreline along newly unlocked streets
+        this.g.walkArea.appendChild(
+          el("path", {
+            d: afterD,
+            fill: "none",
+            stroke: isSat ? "rgba(45, 212, 191, 0.85)" : "rgba(15, 118, 110, 0.65)",
+            "stroke-width": 2.2,
+            "stroke-linecap": "round",
+            "vector-effect": "non-scaling-stroke",
+            mask: "url(#mask-new-walk-lines)",
+            "pointer-events": "none",
+          })
+        );
+      }
+      return;
+    }
+
+    // Fallback: isochrone polygons if *_reach isn't available
     const beforeD = isochroneToPath(source.before_isochrone, this.walkMinutes);
     const afterD = isochroneToPath(source.after_isochrone, this.walkMinutes);
 
@@ -735,9 +1015,9 @@ export class Missing50mMap {
       this.g.walkArea.appendChild(
         el("path", {
           d: beforeD,
-          fill: this.basemap === "map" ? "rgba(82, 88, 102, 0.08)" : "rgba(255, 255, 255, 0.14)",
-          stroke: this.basemap === "map" ? "rgba(82, 88, 102, 0.42)" : "rgba(255, 255, 255, 0.65)",
-          "stroke-width": 1.2,
+          fill: isSat ? "rgba(255, 255, 255, 0.08)" : "rgba(15, 17, 21, 0.035)",
+          stroke: isSat ? "rgba(255, 255, 255, 0.45)" : "rgba(15, 17, 21, 0.2)",
+          "stroke-width": 1,
           "stroke-dasharray": "3 3",
           "vector-effect": "non-scaling-stroke",
           "fill-rule": "evenodd",
@@ -746,12 +1026,11 @@ export class Missing50mMap {
     }
 
     if (this.shedMode === "after" && afterD) {
-      // Mask out the BEFORE polygon so newly unlocked area (after - before) stands out cleanly
       this.g.maskCutout.setAttribute("d", beforeD || "");
       this.g.walkArea.appendChild(
         el("path", {
           d: afterD,
-          fill: this.basemap === "map" ? "rgba(15, 118, 110, 0.22)" : "rgba(15, 118, 110, 0.34)",
+          fill: isSat ? "rgba(15, 118, 110, 0.34)" : "rgba(15, 118, 110, 0.22)",
           stroke: "none",
           mask: "url(#mask-new-walk)",
           "fill-rule": "evenodd",
@@ -762,8 +1041,8 @@ export class Missing50mMap {
           d: afterD,
           fill: "none",
           stroke: "#0F766E",
-          "stroke-width": 1.5,
-          opacity: "0.85",
+          "stroke-width": 1.4,
+          opacity: "0.8",
           "vector-effect": "non-scaling-stroke",
         })
       );
@@ -774,6 +1053,8 @@ export class Missing50mMap {
     this.g.routes.innerHTML = "";
     if (this.mode !== "site" || !this.gapDetail) return;
 
+    const mpp = this.cam.width / Math.max(1, this.viewport.w);
+
     const detourPts = getPolyline(this.gapDetail.detour_route);
     if (detourPts && detourPts.length >= 2) {
       const d = ptsToPath(detourPts);
@@ -782,10 +1063,10 @@ export class Missing50mMap {
           d,
           fill: "none",
           stroke: "#FFFFFF",
-          "stroke-width": 6,
+          "stroke-width": 6.2,
           "stroke-linecap": "round",
           "stroke-linejoin": "round",
-          opacity: "0.9",
+          opacity: "0.94",
           "vector-effect": "non-scaling-stroke",
         })
       );
@@ -794,7 +1075,7 @@ export class Missing50mMap {
           d,
           fill: "none",
           stroke: "#E04420",
-          "stroke-width": 3.2,
+          "stroke-width": 3.4,
           "stroke-linecap": "round",
           "stroke-linejoin": "round",
           "vector-effect": "non-scaling-stroke",
@@ -811,9 +1092,9 @@ export class Missing50mMap {
           d: sd,
           fill: "none",
           stroke: "#FFFFFF",
-          "stroke-width": 7,
+          "stroke-width": 7.5,
           "stroke-linecap": "round",
-          opacity: "0.95",
+          opacity: "0.96",
           "vector-effect": "non-scaling-stroke",
         })
       );
@@ -822,29 +1103,75 @@ export class Missing50mMap {
           d: sd,
           fill: "none",
           stroke: "#0F766E",
-          "stroke-width": 3.6,
+          "stroke-width": 3.8,
           "stroke-linecap": "round",
-          "stroke-dasharray": "6 4",
+          "stroke-dasharray": "5 4",
           "vector-effect": "non-scaling-stroke",
         })
       );
 
-      // Endpoint A / B markers
+      // Compute perpendicular offset + leader lines when A and B are close on screen (< 34px apart)
+      const ax = scPts[0][0];
+      const ay = -scPts[0][1];
+      const bx = scPts[scPts.length - 1][0];
+      const by = -scPts[scPts.length - 1][1];
+      const dx = bx - ax;
+      const dy = by - ay;
+      const distM = Math.hypot(dx, dy);
+      const distPx = distM / Math.max(0.01, mpp);
+
+      // Unit direction from A to B
+      const ux = distM > 0.1 ? dx / distM : 1;
+      const uy = distM > 0.1 ? dy / distM : 0;
+      const needOffset = distPx < 42;
+      const offsetPx = needOffset ? 24 : 0;
+
       const labels = ["A", "B"];
+      const anchors = [[ax, ay], [bx, by]];
       for (let i = 0; i < 2; i++) {
-        const pt = scPts[i];
+        const [px, py] = anchors[i];
+        const sign = i === 0 ? -1 : 1;
+        const lx = px + sign * ux * offsetPx * mpp + (needOffset ? -uy * 10 * mpp * sign : 0);
+        const ly = py + sign * uy * offsetPx * mpp + (needOffset ? ux * 10 * mpp * sign : 0);
+
+        if (needOffset) {
+          // Exact anchor dot on the endpoint
+          this.g.routes.appendChild(
+            el("circle", {
+              cx: px.toFixed(1),
+              cy: py.toFixed(1),
+              r: (3.6 * mpp).toFixed(2),
+              fill: "#0F766E",
+              stroke: "#FFFFFF",
+              "stroke-width": (1.5 * mpp).toFixed(2),
+            })
+          );
+          // Thin leader line to offset badge
+          this.g.routes.appendChild(
+            el("line", {
+              x1: px.toFixed(1),
+              y1: py.toFixed(1),
+              x2: lx.toFixed(1),
+              y2: ly.toFixed(1),
+              stroke: "#0F766E",
+              "stroke-width": 1.3,
+              "vector-effect": "non-scaling-stroke",
+            })
+          );
+        }
+
         const g = el("g", {
           class: "svg-endpoint",
-          "data-x": pt[0],
-          "data-y": -pt[1],
+          "data-x": lx.toFixed(1),
+          "data-y": ly.toFixed(1),
         });
-        g.appendChild(el("circle", { r: 8, fill: "#0F766E", stroke: "#FFFFFF", "stroke-width": 2 }));
+        g.appendChild(el("circle", { r: 8.5, fill: "#0F766E", stroke: "#FFFFFF", "stroke-width": 2 }));
         const t = el("text", {
           "text-anchor": "middle",
           "dominant-baseline": "central",
           fill: "#FFFFFF",
           "font-family": "JetBrains Mono, monospace",
-          "font-size": 9,
+          "font-size": 9.5,
           "font-weight": 600,
         });
         t.textContent = labels[i];
@@ -939,14 +1266,40 @@ export class Missing50mMap {
     for (const d of this.unlockedList) {
       if (typeof d.x !== "number" || typeof d.y !== "number") continue;
       const g = el("g", {
-        class: "svg-dest-pin",
+        class: `svg-dest-pin is-${d.category}`,
         "data-x": d.x,
         "data-y": -d.y,
+        tabindex: "0",
+        role: "img",
+        "aria-label": `${d.category.toUpperCase()}: ${d.name}`,
       });
-      const color = d.category === "ttc" ? "#0F766E" : d.category === "park" ? "#15803D" : d.category === "school" ? "#0F1115" : "#525866";
-      g.appendChild(el("rect", { x: -4.5, y: -4.5, width: 9, height: 9, rx: 1.5, fill: color, stroke: "#FFFFFF", "stroke-width": 1.4 }));
-      g.addEventListener("pointerenter", () => this._showTooltip(d.x, -d.y, d.name, `${d.category.toUpperCase()} · ${d.before_min.toFixed(1)}m → ${d.after_min.toFixed(1)}m`));
+
+      const opacity = d.newly_unlocked ? "1" : "0.72";
+      if (d.category === "ttc") {
+        // TTC: deep teal circle with crisp white inner dot
+        g.appendChild(el("circle", { class: "dest-shape", r: 5.5, fill: "#0F766E", stroke: "#FFFFFF", "stroke-width": 1.6, opacity }));
+        g.appendChild(el("circle", { r: 1.9, fill: "#FFFFFF", opacity }));
+      } else if (d.category === "park") {
+        // Park: green diamond
+        g.appendChild(el("polygon", { class: "dest-shape", points: "0,-6.2 6.2,0 0,6.2 -6.2,0", fill: "#15803D", stroke: "#FFFFFF", "stroke-width": 1.4, opacity }));
+      } else if (d.category === "school") {
+        // School: dark ink triangle
+        g.appendChild(el("polygon", { class: "dest-shape", points: "0,-6.2 6,4.8 -6,4.8", fill: "#0F1115", stroke: "#FFFFFF", "stroke-width": 1.4, opacity }));
+      } else {
+        // Library / other: slate square
+        g.appendChild(el("rect", { class: "dest-shape", x: -4.8, y: -4.8, width: 9.6, height: 9.6, rx: 1.5, fill: "#525866", stroke: "#FFFFFF", "stroke-width": 1.4, opacity }));
+      }
+
+      const showTip = () => {
+        const hasBefore = d.before_min !== null && d.before_min !== undefined && Number.isFinite(Number(d.before_min)) && Number(d.before_min) > 0;
+        const beforeStr = hasBefore ? `${Number(d.before_min).toFixed(1)}` : "—";
+        const sub = `${d.category.toUpperCase()} · ${beforeStr} → ${Number(d.after_min || 0).toFixed(1)} min`;
+        this._showTooltip(d.x, -d.y, d.name, sub);
+      };
+      g.addEventListener("pointerenter", showTip);
+      g.addEventListener("focus", showTip);
       g.addEventListener("pointerleave", () => this._hideTooltip());
+      g.addEventListener("blur", () => this._hideTooltip());
       this.g.destinations.appendChild(g);
     }
     this._rescalePins();
@@ -965,36 +1318,55 @@ export class Missing50mMap {
       if (typeof x !== "number" || typeof y !== "number") continue;
 
       const isActive = gItem.id === this.activeGapId;
-      if (this.mode === "site" && isActive) continue; // drawn as A/B shortcut endpoints
+      if (this.mode === "site" && isActive) continue;
 
       const pin = el("g", {
-        class: "svg-gap-pin",
+        class: `svg-gap-pin${isActive ? " is-selected" : ""}`,
         "data-x": x,
         "data-y": -y,
         "data-gap-id": gItem.id,
+        tabindex: "0",
+        role: "button",
+        "aria-label": `Rank ${gItem.rank} ${gItem.title}`,
       });
 
-      const fill = isActive ? "#E04420" : gItem.is_quick_win ? "#0F766E" : "#0F1115";
-      const r = this.mode === "overview" ? (isActive ? 7.5 : 5) : 4.5;
+      const isQuick = Boolean(gItem.is_quick_win);
+      const fill = isActive ? "#E04420" : isQuick ? "#FFFFFF" : "#0F1115";
+      const stroke = isActive ? "#FFFFFF" : isQuick ? "#E04420" : "#FFFFFF";
+      const strokeWidth = isActive ? 2 : isQuick ? 2.1 : 1.3;
+      const r = this.mode === "overview" ? (isActive ? 7.5 : isQuick ? 5.2 : 4.8) : 4.5;
+      if (isActive) {
+        pin.appendChild(el("circle", { r: 12, fill: "rgba(224, 68, 32, 0.22)" }));
+      }
       pin.appendChild(
         el("circle", {
           class: "pin-dot",
           r,
           fill,
-          stroke: "#FFFFFF",
-          "stroke-width": isActive ? 2 : 1.3,
+          stroke,
+          "stroke-width": strokeWidth,
         })
       );
 
-      pin.addEventListener("pointerenter", () => {
+      const showTip = () => {
         const rk = String(gItem.rank || 0).padStart(2, "0");
         this._showTooltip(x, -y, `RANK ${rk} · ${gItem.title}`, `${Math.round(gItem.gap_m)} m gap → ${Math.round(gItem.detour_m)} m detour`);
-      });
+      };
+      pin.addEventListener("pointerenter", showTip);
+      pin.addEventListener("focus", showTip);
       pin.addEventListener("pointerleave", () => this._hideTooltip());
+      pin.addEventListener("blur", () => this._hideTooltip());
       pin.addEventListener("click", (e) => {
         if (this.drawMode) return;
         e.stopPropagation();
         this.cb.onGapPinClick?.(gItem.id);
+      });
+      pin.addEventListener("keydown", (e) => {
+        if (this.drawMode) return;
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          this.cb.onGapPinClick?.(gItem.id);
+        }
       });
 
       this.g.gaps.appendChild(pin);

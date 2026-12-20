@@ -155,7 +155,7 @@
               All <span class="filter-count" id="count-all">–</span>
             </button>
             <button type="button" class="filter-tab" data-filter="quick" role="tab" aria-selected="false">
-              Quick wins <span class="filter-count" id="count-quick">–</span>
+              Quick <span class="filter-count" id="count-quick">–</span>
             </button>
             <button type="button" class="filter-tab" data-filter="rail" role="tab" aria-selected="false">
               Rail <span class="filter-count" id="count-rail">–</span>
@@ -194,10 +194,14 @@
           <!-- 100% Pure Inline SVG Map (ZERO <canvas> elements) -->
           <svg id="map-svg" class="map-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive map of Toronto pedestrian walking gaps">
             <defs>
-              <!-- Two-part walk-area mask: subtract BEFORE polygon from AFTER polygon -->
+              <!-- Two-part walk-area mask: subtract BEFORE reach from AFTER reach -->
               <mask id="mask-new-walk" maskUnits="userSpaceOnUse" x="-100000" y="-100000" width="200000" height="200000">
                 <rect x="-100000" y="-100000" width="200000" height="200000" fill="#FFFFFF"/>
                 <path id="mask-before-cutout" d="" fill="#000000" fill-rule="evenodd"/>
+              </mask>
+              <mask id="mask-new-walk-lines" maskUnits="userSpaceOnUse" x="-100000" y="-100000" width="200000" height="200000">
+                <rect x="-100000" y="-100000" width="200000" height="200000" fill="#FFFFFF"/>
+                <path id="mask-before-lines-cutout" d="" fill="none" stroke="#000000" stroke-width="56" stroke-linecap="round"/>
               </mask>
             </defs>
 
@@ -213,6 +217,7 @@
             <g id="layer-rail"></g>
             <g id="layer-rapid"></g>
             <g id="layer-walk-area"></g>
+            <g id="layer-street-labels"></g>
             <g id="layer-routes"></g>
             <g id="layer-custom-links"></g>
             <g id="layer-destinations"></g>
@@ -237,10 +242,22 @@
               <span class="scale-line" id="scale-line" style="width:60px"></span>
               <span id="scale-label">200 m</span>
             </div>
-            <div class="map-legend">
-              <span class="legend-item"><span class="legend-swatch is-detour"></span>Detour</span>
-              <span class="legend-item"><span class="legend-swatch is-shortcut"></span>Shortcut</span>
-              <span class="legend-item"><span class="legend-swatch is-area"></span>New walk area</span>
+            <div class="map-legend" id="map-legend" aria-label="Map legend">
+              <span class="legend-group" id="legend-site">
+                <span class="legend-item"><span class="legend-swatch is-detour"></span>Detour</span>
+                <span class="legend-item"><span class="legend-swatch is-shortcut"></span>Shortcut</span>
+                <span class="legend-item"><span class="legend-swatch is-area"></span>New reach</span>
+                <span class="legend-sep" aria-hidden="true"></span>
+                <span class="legend-item"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="3.8" fill="#0F766E" stroke="#FFF" stroke-width="1"/><circle cx="5" cy="5" r="1.4" fill="#FFF"/></svg>TTC</span>
+                <span class="legend-item"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><polygon points="5,1 9,5 5,9 1,5" fill="#15803D" stroke="#FFF" stroke-width="0.9"/></svg>Park</span>
+                <span class="legend-item"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><polygon points="5,1.2 9,8.4 1,8.4" fill="#0F1115" stroke="#FFF" stroke-width="0.8"/></svg>School</span>
+                <span class="legend-item"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><rect x="1.5" y="1.5" width="7" height="7" rx="1" fill="#525866" stroke="#FFF" stroke-width="0.8"/></svg>Lib</span>
+              </span>
+              <span class="legend-group" id="legend-overview" hidden>
+                <span class="legend-item"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="3.5" fill="#0F1115" stroke="#FFF" stroke-width="1"/></svg>Gap</span>
+                <span class="legend-item"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="3.4" fill="#FFF" stroke="#E04420" stroke-width="1.8"/></svg>Quick win</span>
+                <span class="legend-item"><svg width="11" height="11" viewBox="0 0 11 11" aria-hidden="true"><circle cx="5.5" cy="5.5" r="5" fill="rgba(224,68,32,0.22)"/><circle cx="5.5" cy="5.5" r="3" fill="#E04420" stroke="#FFF" stroke-width="1"/></svg>Selected</span>
+              </span>
             </div>
           </div>
 
@@ -291,8 +308,11 @@
           </div>
 
           <button type="button" class="unlocked-trigger" id="btn-open-drawer" aria-controls="detail-drawer" aria-expanded="false">
-            <span class="unlocked-trigger-main" id="unlocked-main">0 places unlock</span>
-            <span class="unlocked-trigger-sub" id="unlocked-sub">View breakdown</span>
+            <span class="unlocked-trigger-copy">
+              <span class="unlocked-trigger-main" id="unlocked-main">0 places unlock</span>
+              <span class="unlocked-trigger-sub" id="unlocked-sub">View breakdown</span>
+            </span>
+            <span class="unlocked-trigger-arrow" aria-hidden="true">&rarr;</span>
           </button>
         </section>
 

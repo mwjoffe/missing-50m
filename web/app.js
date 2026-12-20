@@ -6,30 +6,77 @@ import { Missing50mMap } from "./map.js";
  * Pure single-source-of-truth KPI calculation for unlocked destinations.
  * Every badge, readout strip summary, map marker, and drawer list derives from this output.
  */
+const KEEP_UPPER = new Set(["TTC", "GO", "YMCA", "II", "III", "IV", "NW", "NE", "SW", "SE", "CI", "SS", "PS", "CS", "CHS", "TDSB", "TCDSB", "ESL", "LRT"]);
+const LOWER_WORDS = new Set(["OF", "AND", "THE", "AT", "IN", "ON", "FOR", "TO", "BY"]);
+
+export function formatPlaceName(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return "Destination";
+  // Only transform strings that are effectively ALL-CAPS
+  if (/[a-z]/.test(s) || !/[A-Z]{2,}/.test(s)) return s;
+  const words = s.split(/(\s+|[-/&])/);
+  return words
+    .map((tok, i) => {
+      if (!/[A-Z]/.test(tok)) return tok;
+      if (KEEP_UPPER.has(tok)) return tok;
+      if (i > 0 && LOWER_WORDS.has(tok)) return tok.toLowerCase();
+      return tok.charAt(0) + tok.slice(1).toLowerCase();
+    })
+    .join("");
+}
+
+function fmtWalkPair(beforeMin, afterMin) {
+  const hasBefore = beforeMin !== null && beforeMin !== undefined && Number.isFinite(Number(beforeMin)) && Number(beforeMin) > 0;
+  const afterStr = `${Number(afterMin || 0).toFixed(1)} min`;
+  return {
+    hasBefore,
+    beforeText: hasBefore ? `${Number(beforeMin).toFixed(1)}` : "—",
+    afterText: afterStr,
+  };
+}
+
 export function computeUnlockedDestinations(rawList = []) {
-  const norm = (cat) => {
+  const norm = (cat, id = "") => {
     const c = String(cat || "").toLowerCase();
-    if (c.startsWith("ttc")) return "ttc";
-    if (c.startsWith("school")) return "school";
-    if (c.startsWith("lib")) return "library";
-    if (c.startsWith("park")) return "park";
+    const idLow = String(id || "").toLowerCase();
+    if (c.startsWith("ttc") || idLow.startsWith("ttc")) return "ttc";
+    if (
+      c.startsWith("school") ||
+      idLow.startsWith("school") ||
+      c.includes("public") ||
+      c.includes("separate") ||
+      c.includes("catholic") ||
+      c.includes("private") ||
+      c.includes("french")
+    ) {
+      return "school";
+    }
+    if (c.startsWith("lib") || idLow.startsWith("lib")) return "library";
+    if (c.startsWith("park") || idLow.startsWith("park")) return "park";
     return "other";
   };
 
   const items = [];
-  const counts = { ttc: 0, school: 0, library: 0, park: 0, total: 0 };
+  const counts = { ttc: 0, school: 0, library: 0, park: 0, other: 0, total: 0 };
 
   for (const d of rawList || []) {
-    const category = norm(d.type || d.category);
-    const beforeMin = Number(d.before_min ?? (d.before_m != null ? d.before_m / 75 : 0));
+    const category = norm(d.type || d.category, d.id);
+    const rawBefore = d.before_min ?? (d.before_m != null ? d.before_m / 75 : null);
+    const beforeMin = rawBefore !== null && Number.isFinite(Number(rawBefore)) && Number(rawBefore) > 0 ? Number(rawBefore) : null;
     const afterMin = Number(d.after_min ?? (d.after_m != null ? d.after_m / 75 : 0));
-    const savedMin = Number(d.saved_min ?? Math.max(0, beforeMin - afterMin));
-    const newlyUnlocked = d.newly_unlocked !== undefined ? Boolean(d.newly_unlocked) : (beforeMin > 10 && afterMin <= 10);
+    const savedMin = d.saved_min != null && Number.isFinite(Number(d.saved_min))
+      ? Number(d.saved_min)
+      : beforeMin !== null
+        ? Math.max(0, beforeMin - afterMin)
+        : 0;
+    const newlyUnlocked = d.newly_unlocked !== undefined
+      ? Boolean(d.newly_unlocked)
+      : (beforeMin === null || beforeMin > 10) && afterMin <= 10;
 
     items.push({
       id: d.id || `${category}-${d.name}`,
       category,
-      name: d.name || "Destination",
+      name: formatPlaceName(d.name || "Destination"),
       x: d.x,
       y: d.y,
       lat: d.lat,
@@ -44,6 +91,7 @@ export function computeUnlockedDestinations(rawList = []) {
     if (newlyUnlocked) {
       counts.total += 1;
       if (category in counts) counts[category] += 1;
+      else counts.other += 1;
     }
   }
 
@@ -57,6 +105,7 @@ export function computeUnlockedDestinations(rawList = []) {
   if (counts.school) parts.push(`+${counts.school} school${counts.school === 1 ? "" : "s"}`);
   if (counts.library) parts.push(`+${counts.library} librar${counts.library === 1 ? "y" : "ies"}`);
   if (counts.park) parts.push(`+${counts.park} park${counts.park === 1 ? "" : "s"}`);
+  if (counts.other) parts.push(`+${counts.other} other`);
 
   return {
     items,
@@ -456,16 +505,18 @@ function renderDestinationsDrawer(detail, kpi) {
 
       const tm = document.createElement("div");
       tm.className = "dest-time";
+      const pair = fmtWalkPair(d.before_min, d.after_min);
       const b = document.createElement("span");
-      b.className = "dest-time-before";
-      b.textContent = `${d.before_min.toFixed(1)}m`;
+      b.className = pair.hasBefore ? "dest-time-before" : "";
+      if (!pair.hasBefore) b.style.color = "var(--ink-muted)";
+      b.textContent = pair.beforeText;
       const arrow = document.createTextNode(" → ");
       const a = document.createElement("span");
       a.className = "dest-time-after";
-      a.textContent = `${d.after_min.toFixed(1)}m`;
+      a.textContent = pair.afterText;
       const sv = document.createElement("div");
       sv.className = "dest-save";
-      sv.textContent = `saves ${d.saved_min.toFixed(1)} min`;
+      sv.textContent = pair.hasBefore ? `saves ${d.saved_min.toFixed(1)} min` : "newly reachable";
       tm.append(b, arrow, a, sv);
 
       row.append(main, tm);
@@ -571,7 +622,8 @@ function renderDrawDrawer(res, kpi) {
       main.append(nm, mt);
       const tm = document.createElement("div");
       tm.className = "dest-time";
-      tm.textContent = `${d.before_min.toFixed(1)}m → ${d.after_min.toFixed(1)}m`;
+      const pair = fmtWalkPair(d.before_min, d.after_min);
+      tm.textContent = `${pair.beforeText} → ${pair.afterText}`;
       row.append(main, tm);
       el.drawerBody.appendChild(row);
     }
@@ -788,7 +840,7 @@ function bindUI() {
           main.className = "search-result-main";
           const t = document.createElement("div");
           t.className = "search-result-title";
-          t.textContent = cleanTitle(r.title);
+          t.textContent = formatPlaceName(cleanTitle(r.title));
           const s = document.createElement("div");
           s.className = "search-result-sub";
           s.textContent = r.subtitle || "";

@@ -1085,6 +1085,82 @@ class GraphRuntime:
         bundle["polygon"] = bundle["10"]
         return bundle
 
+    def _build_reach_segments(
+        self,
+        dist_map: Dict[int, float],
+        cutoff_m: float,
+        extra_edges: Optional[Dict[int, List[Tuple[int, float]]]] = None,
+        max_segs: int = 1800,
+    ) -> List[List[float]]:
+        """Return reachable street segments [[x1, y1, x2, y2], ...] clipped at cutoff_m."""
+        if not dist_map:
+            return []
+        xs = self.nodes_x
+        ys = self.nodes_y
+        adj = self.adj
+        segs: List[List[float]] = []
+
+        for u, du in dist_map.items():
+            if du >= cutoff_m:
+                continue
+            x1 = xs[u]
+            y1 = ys[u]
+            for v, w in adj[u]:
+                if w <= 0.0:
+                    continue
+                dv = dist_map.get(v)
+                if dv is not None and dv <= cutoff_m:
+                    if u < v:
+                        segs.append([round(x1, 1), round(y1, 1), round(xs[v], 1), round(ys[v], 1)])
+                        if len(segs) >= max_segs:
+                            return segs
+                else:
+                    t = (cutoff_m - du) / w
+                    if t <= 0.0:
+                        continue
+                    if t > 1.0:
+                        t = 1.0
+                    x2 = x1 + t * (xs[v] - x1)
+                    y2 = y1 + t * (ys[v] - y1)
+                    segs.append([round(x1, 1), round(y1, 1), round(x2, 1), round(y2, 1)])
+                    if len(segs) >= max_segs:
+                        return segs
+
+            if extra_edges:
+                ex = extra_edges.get(u)
+                if ex:
+                    for v, w in ex:
+                        if w <= 0.0:
+                            continue
+                        dv = dist_map.get(v)
+                        if dv is not None and dv <= cutoff_m:
+                            if u < v:
+                                segs.append([round(x1, 1), round(y1, 1), round(xs[v], 1), round(ys[v], 1)])
+                                if len(segs) >= max_segs:
+                                    return segs
+                        else:
+                            t = (cutoff_m - du) / w
+                            if t <= 0.0:
+                                continue
+                            if t > 1.0:
+                                t = 1.0
+                            x2 = x1 + t * (xs[v] - x1)
+                            y2 = y1 + t * (ys[v] - y1)
+                            segs.append([round(x1, 1), round(y1, 1), round(x2, 1), round(y2, 1)])
+                            if len(segs) >= max_segs:
+                                return segs
+        return segs
+
+    def _build_reach_bundle(
+        self,
+        dist_map: Dict[int, float],
+        extra_edges: Optional[Dict[int, List[Tuple[int, float]]]] = None,
+    ) -> Dict[str, List[List[float]]]:
+        return {
+            str(m): self._build_reach_segments(dist_map, ISOCHRONE_RADII[m], extra_edges=extra_edges)
+            for m in ISOCHRONE_MINUTES
+        }
+
     def _query_destinations_in_radius(self, cx: float, cy: float, radius_m: float) -> List[Dict[str, Any]]:
         tx0 = math.floor((cx - radius_m) / TILE_SIZE_M)
         tx1 = math.floor((cx + radius_m) / TILE_SIZE_M)
@@ -1301,10 +1377,14 @@ class GraphRuntime:
             after_dist = self._dijkstra_bounded([ua], ISOCHRONE_RADII[15], extra_edges=extra)
             before_iso = self._build_isochrones_bundle(cx, cy, before_dist)
             after_iso = self._build_isochrones_bundle(cx, cy, after_dist)
+            before_reach = self._build_reach_bundle(before_dist)
+            after_reach = self._build_reach_bundle(after_dist, extra_edges=extra)
             unlocked = self._compute_unlocked_destinations(cx, cy, before_dist, after_dist)
         else:
             before_iso = {"5": [], "10": [], "15": [], "polygon": []}
             after_iso = {"5": [], "10": [], "15": [], "polygon": []}
+            before_reach = {"5": [], "10": [], "15": []}
+            after_reach = {"5": [], "10": [], "15": []}
             unlocked = gap.get("unlocked_destinations") or []
 
         public_gap = {k: v for k, v in gap.items() if not k.startswith("_")}
@@ -1331,6 +1411,8 @@ class GraphRuntime:
             },
             "before_isochrone": before_iso,
             "after_isochrone": after_iso,
+            "before_reach": before_reach,
+            "after_reach": after_reach,
             "unlocked_destinations": unlocked,
             "local_layers": local_layers,
         }
@@ -1519,6 +1601,8 @@ class GraphRuntime:
 
         before_iso = self._build_isochrones_bundle(cx, cy, before_dist)
         after_iso = self._build_isochrones_bundle(cx, cy, after_dist)
+        before_reach = self._build_reach_bundle(before_dist)
+        after_reach = self._build_reach_bundle(after_dist, extra_edges=extra_edges)
 
         before_area = _polygon_area(before_iso["10"]) if before_iso["10"] else 0.0
         after_area = _polygon_area(after_iso["10"]) if after_iso["10"] else 0.0
@@ -1557,5 +1641,7 @@ class GraphRuntime:
             },
             "before_isochrone": before_iso,
             "after_isochrone": after_iso,
+            "before_reach": before_reach,
+            "after_reach": after_reach,
             "unlocked_destinations": unlocked,
         }
