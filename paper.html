@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Technical Paper — The Missing 50 Metres (Toronto)</title>
+  <meta name="description" content="Technical paper documenting The Missing 50 Metres: a Toronto pedestrian barrier finder built with Gemini swarms in Google Antigravity.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none'%3E%3Crect x='0.75' y='0.75' width='16.5' height='16.5' rx='2' fill='%23FFFFFF' stroke='%230F1115' stroke-width='1.5'/%3E%3Cpath d='M3 12.5H6.5V5.5H11.5V12.5H15' stroke='%23E04420' stroke-width='1.6' stroke-linecap='square'/%3E%3Cline x1='6.5' y1='12.5' x2='11.5' y2='12.5' stroke='%230F766E' stroke-width='1.8' stroke-dasharray='2 1.5'/%3E%3C/svg%3E">
+  <style>
+    @font-face {
+      font-family: "Plus Jakarta Sans";
+      src: url("./fonts/plus-jakarta-sans-latin.woff2") format("woff2");
+      font-weight: 500 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Inter";
+      src: url("./fonts/inter-latin.woff2") format("woff2");
+      font-weight: 400 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      src: url("./fonts/jetbrains-mono-latin.woff2") format("woff2");
+      font-weight: 400 600;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --surface: #FFFFFF;
+      --canvas: #F7F8FA;
+      --border: #E4E7EC;
+      --border-strong: #CBD2D9;
+      --ink: #0F1115;
+      --ink-secondary: #525866;
+      --ink-muted: #7A8291;
+      --accent: #E04420;
+      --accent-soft: rgba(224, 68, 32, 0.08);
+      --accent-border: rgba(224, 68, 32, 0.35);
+      --data-teal: #0F766E;
+      --data-teal-soft: rgba(15, 118, 110, 0.09);
+      --radius-sm: 3px;
+      --radius-md: 4px;
+      --font-display: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+      --font-ui: "Inter", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top bar matching app chrome */
+    .topbar {
+      position: sticky;
+      top: 0;
+      height: 48px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      z-index: 20;
+    }
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink);
+      text-decoration: none;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.02em;
+    }
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      border-left: 1px solid var(--border);
+      padding-left: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 500;
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+    .btn:hover {
+      background: var(--canvas);
+      border-color: var(--ink);
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover {
+      background: #C83817;
+      border-color: #C83817;
+    }
+
+    /* Paper layout */
+    .paper-shell {
+      max-width: 820px;
+      margin: 32px auto 64px;
+      padding: 48px 56px 56px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: 34px;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      margin: 0 0 12px;
+      color: var(--ink);
+    }
+
+    .subtitle {
+      font-size: 17px;
+      line-height: 1.45;
+      color: var(--ink-secondary);
+      margin: 0 0 22px;
+    }
+
+    .meta-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      padding: 14px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .meta-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--ink-muted);
+      margin-bottom: 2px;
+    }
+    .meta-val {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .callout {
+      padding: 14px 16px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius-sm);
+      margin: 0 0 28px;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+    .callout strong {
+      color: var(--ink);
+    }
+    .callout-teal {
+      background: var(--data-teal-soft);
+      border-color: rgba(15, 118, 110, 0.35);
+      border-left-color: var(--data-teal);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin: 18px 0 24px;
+    }
+    .kpi {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      background: var(--canvas);
+    }
+    .kpi-num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+    .kpi-num.is-teal { color: var(--data-teal); }
+    .kpi-num.is-accent { color: var(--accent); }
+    .kpi-cap {
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      margin-top: 3px;
+    }
+
+    h2 {
+      font-family: var(--font-display);
+      font-size: 20px;
+      letter-spacing: -0.015em;
+      margin: 34px 0 10px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      color: var(--ink);
+    }
+    h2 .sec-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      margin-right: 8px;
+    }
+
+    h3 {
+      font-family: var(--font-display);
+      font-size: 15px;
+      margin: 20px 0 6px;
+      color: var(--ink);
+    }
+
+    p { margin: 0 0 14px; color: #1F2430; }
+    ul, ol { margin: 0 0 14px; padding-left: 20px; color: #1F2430; }
+    li { margin-bottom: 5px; }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 1px 4px;
+      color: var(--ink);
+    }
+
+    pre {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.5;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      overflow-x: auto;
+      margin: 12px 0 16px;
+      color: var(--ink);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0 20px;
+      font-size: 12.5px;
+    }
+    th, td {
+      text-align: left;
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-secondary);
+      background: var(--canvas);
+      border-top: 1px solid var(--border);
+    }
+    td.num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .toc {
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      margin: 0 0 24px;
+      font-size: 12.5px;
+    }
+    .toc-title {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+    .toc ol {
+      margin: 0;
+      padding-left: 18px;
+      columns: 2;
+      column-gap: 24px;
+    }
+    .toc a {
+      color: var(--ink-secondary);
+      text-decoration: none;
+    }
+    .toc a:hover { color: var(--accent); text-decoration: underline; }
+
+    .paper-footer {
+      margin-top: 40px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .paper-footer a { color: var(--ink-secondary); }
+
+    @media (max-width: 720px) {
+      .paper-shell {
+        margin: 0;
+        padding: 24px 18px 40px;
+        border: none;
+        border-radius: 0;
+      }
+      h1 { font-size: 26px; }
+      .meta-strip, .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .toc ol { columns: 1; }
+      .brand-sub { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar" role="banner">
+    <div class="topbar-left">
+      <a class="brand" href="./index.html">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <rect x="0.75" y="0.75" width="16.5" height="16.5" rx="2" fill="#FFFFFF" stroke="#0F1115" stroke-width="1.5"/>
+          <path d="M3 12.5H6.5V5.5H11.5V12.5H15" stroke="#E04420" stroke-width="1.6" stroke-linecap="square"/>
+          <line x1="6.5" y1="12.5" x2="11.5" y2="12.5" stroke="#0F766E" stroke-width="1.8" stroke-dasharray="2 1.5"/>
+        </svg>
+        <span>The Missing 50m</span>
+        <span class="brand-sub">Technical Paper</span>
+      </a>
+    </div>
+    <div class="topbar-right">
+      <a class="btn" href="./index.html">← Back to map</a>
+      <a class="btn btn-primary" href="https://github.com/mwjoffe/missing-50m" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </header>
+
+  <main class="paper-shell">
+    <div class="eyebrow">Technical Report · Open Civic Data · Multi-Agent Engineering</div>
+    <h1>The Missing 50 Metres: Algorithmic Discovery of High-Leverage Pedestrian Gaps in Toronto</h1>
+    <p class="subtitle">
+      A dependency-light open-data pipeline, dual-verified OpenStreetMap audit, sub-4 ms network walk-area engine, and pure-SVG cartographic interface — built end-to-end with <strong>Gemini swarms in Google Antigravity</strong>.
+    </p>
+
+    <div class="meta-strip">
+      <div>
+        <div class="meta-label">Built With</div>
+        <div class="meta-val">Gemini Swarms (Antigravity)</div>
+      </div>
+      <div>
+        <div class="meta-label">Data Snapshot</div>
+        <div class="meta-val">December 19, 2026</div>
+      </div>
+      <div>
+        <div class="meta-label">Study Area</div>
+        <div class="meta-val">Toronto (158 neighbourhoods)</div>
+      </div>
+      <div>
+        <div class="meta-label">Source Code</div>
+        <div class="meta-val"><a href="https://github.com/mwjoffe/missing-50m" target="_blank" rel="noopener" style="color:inherit;">mwjoffe/missing-50m</a></div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>Disclosure — Multi-Agent AI Construction:</strong> This entire project — data ingestion across 15 municipal datasets, walkable graph modeling, OpenStreetMap verification, HTTP backend and bounded aerial tile proxy, Swiss Precision pure-SVG frontend, automated API and Playwright visual QA, three rounds of UI polish, GitHub Pages deployment, and this paper — was built using <strong>Gemini swarms in Google Antigravity</strong>. A coordinator agent decomposed the work into non-overlapping file-ownership roles (<code>pipeline</code>, <code>backend</code>, <code>frontend</code>, <code>verifier</code>, and <code>monitor</code>) collaborating over a shared message board, with independent verification before every milestone.
+    </div>
+
+    <nav class="toc" aria-label="Table of contents">
+      <div class="toc-title">Contents</div>
+      <ol>
+        <li><a href="#abstract">Abstract &amp; Key Findings</a></li>
+        <li><a href="#motivation">Motivation &amp; Problem Framing</a></li>
+        <li><a href="#data">Open Data Ingestion (15 Datasets)</a></li>
+        <li><a href="#graph">Walkable Graph &amp; Population Model</a></li>
+        <li><a href="#discovery">Gap Discovery, Guards &amp; OSM Audit</a></li>
+        <li><a href="#architecture">System Architecture &amp; Pure-SVG UI</a></li>
+        <li><a href="#swarms">Built With Gemini Swarms in Antigravity</a></li>
+        <li><a href="#polish">UI Polish &amp; Quality Assurance</a></li>
+        <li><a href="#limitations">Limitations &amp; Reproducibility</a></li>
+        <li><a href="#references">References</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="abstract"><span class="sec-num">01</span>Abstract &amp; Key Findings</h2>
+    <p>
+      Cities accumulate small discontinuities in their walking networks: fenced utility strips, rail corridors without footbridges, closed school-yard edges, and unlinked cul-de-sacs. While each gap is often shorter than half a football field, pedestrians experience the barrier as a long detour that suppresses walking, transit access, and local connectivity.
+    </p>
+    <p>
+      <strong>The Missing 50 Metres</strong> combines 15 public City of Toronto Open Data datasets with live OpenStreetMap API 0.6 verification to identify and rank the city's highest-leverage missing pedestrian links between <code>10 m</code> and <code>85 m</code>. Rather than relying on heavy GIS stacks (<code>geopandas</code>, <code>shapely</code>, <code>postgis</code>, <code>pyproj</code>) or frontend build bundlers (<code>webpack</code>, <code>vite</code>, <code>npm</code>), the system runs on Python 3 standard library plus <code>numpy</code> and <code>requests</code>, and renders its entire interactive map as pure inline <code>&lt;svg&gt;</code> with zero <code>&lt;canvas&gt;</code> elements.
+    </p>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-num">96</div>
+        <div class="kpi-cap">OSM-verified pedestrian gaps (19 quick wins &le; 50 m)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-num is-accent">11.9&times;</div>
+        <div class="kpi-cap">Median detour-to-gap ratio across 61 neighbourhoods</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-num is-teal">403,745</div>
+        <div class="kpi-cap">Deduplicated residents within a 10-min walk</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-num">3.27 ms</div>
+        <div class="kpi-cap">Median warm server latency (<code>POST /api/evaluate-links</code>)</div>
+      </div>
+    </div>
+
+    <p>
+      At the top of the ranking (<code>gap-001</code>, <strong>Perth Ave Connector</strong>, Weston-Pelham Park), a <code>30.6 m</code> gap across an active rail corridor forces a <code>770.9 m</code> walking detour (<code>25.2&times;</code> ratio), costing nearly 10 minutes each way. Closing it unlocks <strong>30 additional destinations</strong> inside a 10-minute walk (<code>19</code> TTC stops, <code>5</code> schools, and <code>6</code> parks) for <code>9,304</code> nearby residents.
+    </p>
+
+    <h2 id="motivation"><span class="sec-num">02</span>Motivation &amp; Problem Framing</h2>
+    <p>
+      Pedestrian routing research consistently highlights two asymmetries of urban walking: walkers are far more sensitive to detour length than drivers (Meeder &amp; Weidmann, 2018), and linear severance barriers such as railways and arterials depress nearby access, health, and active travel (Anciaes &amp; Jones, 2018). Municipal capital budgets, however, rarely maintain a citywide inventory of short missing links ranked by resident minutes saved per metre built.
+    </p>
+    <p>
+      This project operationalizes that inventory as a reproducible software artifact with three goals:
+    </p>
+    <ol>
+      <li><strong>Empirical rigor:</strong> ground every candidate in official municipal geometry, building footprints, parcel boundaries, and live OpenStreetMap verification to eliminate phantom detours.</li>
+      <li><strong>Interactive transparency:</strong> let planners and residents inspect both the street-level detour and the exact 5/10/15-minute network walk-area expansion, overlaid on vector streets, Esri satellite imagery, or City of Toronto 2025 8 cm aerial orthophotos.</li>
+      <li><strong>Radical simplicity:</strong> eliminate heavyweight GIS and bundler dependencies so the codebase stays inspectable, fast, and trivially runnable.</li>
+    </ol>
+
+    <h2 id="data"><span class="sec-num">03</span>Open Data Ingestion (15 Datasets)</h2>
+    <p>
+      All municipal layers were retrieved via the City of Toronto Open Data CKAN API (<code>ckan0.cf.opendata.inter.prod-toronto.ca</code>) by <code>pipeline/fetch_data.py</code> on December 19, 2026. Large archives (TTC GTFS, property boundaries, municipal address points, and building outlines) are streamed directly without writing multi-gigabyte uncompressed dumps to disk, and parcels and buildings are bucketed into <code>500 m &times; 500 m</code> spatial JSON tiles keyed by <code>(floor(x / 500), floor(y / 500))</code>.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>CKAN Dataset</th>
+          <th>Pipeline Role</th>
+          <th style="text-align:right;">Ingested Count</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>pedestrian-network</code></td><td>Primary walkable graph edges (sidewalks, crosswalks, trails)</td><td class="num">87,105 edges</td></tr>
+        <tr><td><code>toronto-centreline-tcl</code></td><td>Street names, road classes, expressways, intersection checks</td><td class="num">64,374 edges</td></tr>
+        <tr><td><code>topographic-mapping-waterbodies-and-rivers</code></td><td>Lake Ontario &amp; river barriers (full outer rings preserved)</td><td class="num">409 features</td></tr>
+        <tr><td><code>topographic-mapping-railway</code></td><td>Active rail barriers (<code>SUBTYPE_CODE=2001</code> only)</td><td class="num">7,508 lines (5,027 active)</td></tr>
+        <tr><td><code>green-spaces</code></td><td>Park &amp; green-space polygons and edge classification</td><td class="num">3,291 polygons</td></tr>
+        <tr><td><code>neighbourhoods</code></td><td>Official City of Toronto neighbourhood boundaries</td><td class="num">158 polygons</td></tr>
+        <tr><td><code>neighbourhood-profiles</code></td><td>2021 Census population joined 158/158 onto neighbourhoods</td><td class="num">2,761,290 pop</td></tr>
+        <tr><td><code>ttc-routes-and-schedules</code></td><td>GTFS stops, frequencies, and rapid transit lines</td><td class="num">9,286 stops / 15 lines</td></tr>
+        <tr><td><code>school-locations-all-types</code></td><td>Elementary and secondary school destinations</td><td class="num">1,173 points</td></tr>
+        <tr><td><code>library-branch-general-information</code></td><td>Toronto Public Library branches</td><td class="num">101 points</td></tr>
+        <tr><td><code>parks-and-recreation-facilities</code></td><td>Parks and recreation facilities</td><td class="num">1,805 points</td></tr>
+        <tr><td><code>apartment-building-registration</code></td><td>RentSafeTO multi-unit rental towers</td><td class="num">3,527 geocoded (322,707 units)</td></tr>
+        <tr><td><code>address-points-municipal-...</code></td><td>Municipal address points used to geocode RentSafeTO</td><td class="num">Streamed</td></tr>
+        <tr><td><code>property-boundaries</code></td><td>Lot polygons for fence counts &amp; private-backyard guard</td><td class="num">498,622 (2,844 tiles)</td></tr>
+        <tr><td><code>topographic-mapping-building-outlines</code></td><td>Building footprints &amp; heights for collision &amp; massing</td><td class="num">557,767 (2,654 tiles)</td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      <strong>Projection invariant:</strong> Every stage — pipeline, backend solver, and frontend SVG camera — shares one canonical local equirectangular tangent plane centered on Toronto (<code>LAT0 = 43.7000</code>, <code>LON0 = -79.4000</code>, <code>M_PER_DEG_LAT = 111132.0</code>, <code>M_PER_DEG_LON = 80480.7027</code>, <code>WALK_SPEED_MPS = 1.25</code>, i.e., <code>75 m/min</code>). Out-of-bounds vertices on Lake Ontario's polygon are intentionally preserved (<code>min_y = -22,226.4 m</code> / <code>lat 43.5000</code>) to avoid creating a diagonal chord across the waterfront.
+    </p>
+
+    <h2 id="graph"><span class="sec-num">04</span>Walkable Graph &amp; Population Model</h2>
+    <p>
+      <code>pipeline/build_graph.py</code> snaps pedestrian vertices to integer decimetres (<code>0.1 m</code>) and welds un-snapped endpoints within <code>2.0 m</code> using a spatial grid so minor digitization breaks never register as fake detours. The resulting graph contains <strong><code>64,708</code> walkable nodes</strong> and <strong><code>87,096</code> edges</strong> across 10 connected components (main component: <code>64,412</code> nodes), stored as compact NumPy arrays (<code>nodes_xy.npy</code>, <code>edge_u.npy</code>, <code>edge_v.npy</code>, <code>edge_d.npy</code>, <code>node_comp.npy</code>, <code>node_nbhd.npy</code>, <code>node_pop.npy</code>, <code>node_non_lane.npy</code>).
+    </p>
+    <ul>
+      <li><strong>Laneway exclusion:</strong> <code>2,355</code> nodes whose incident edges are exclusively laneways are flagged <code>node_non_lane = 0</code> so rear service alleys remain traversable if needed but never receive population or surface as phantom shortcuts.</li>
+      <li><strong>Two-tier population allocation (<code>2,761,720</code> allocated):</strong> RentSafeTO towers assign <code>units &times; 2.05</code> residents directly to their nearest non-laneway node. Remaining 2021 Census population per neighbourhood is distributed across non-laneway nodes weighted by adjacent street residential class (<code>Local 1.0</code>, <code>Collector 0.75</code>, <code>Minor Arterial 0.45</code>, <code>Major Arterial 0.25</code>, <code>Walkway 0.20</code>, <code>Pathway 0.10</code>, <code>Trail 0.05</code>, <code>Laneway 0.0</code>) times <code>min(edge_length, 200 m)</code>.</li>
+      <li><strong>Destination snapping:</strong> <code>9,086</code> TTC stops, <code>1,172</code> schools, <code>101</code> libraries, and <code>1,804</code> parks/recreation facilities snap to their nearest graph node for fast impact evaluation.</li>
+    </ul>
+
+    <h2 id="discovery"><span class="sec-num">05</span>Gap Discovery, Guards &amp; OSM Audit</h2>
+    <p>
+      <code>pipeline/discover_gaps.py</code> scans non-laneway node pairs within <code>10.0 m &le; gap &le; 85.0 m</code> whose existing shortest walking path is at least <code>300.0 m</code> and at least <code>4.5&times;</code> the straight-line gap (arterial crossings require <code>&ge; 380.0 m</code> and <code>&ge; 5.5&times;</code>). Each candidate passes nine geometric false-positive guards in <code>check_barriers()</code>:
+    </p>
+    <ol>
+      <li>Non-laneway endpoints only (<code>node_non_lane == 1</code>).</li>
+      <li>Expressway mainline/ramp hard reject (within <code>18.0 m</code>).</li>
+      <li>Building footprint hard reject against all <code>557,767</code> outlines.</li>
+      <li>Existing official crosswalk or shared centreline intersection reject (<code>35.0 m</code>).</li>
+      <li>Crossable local/collector/laneway/access street reject.</li>
+      <li>Parallel arterial or corridor reject (<code>|dot(gap_dir, edge_dir)| &lt; 0.45</code>).</li>
+      <li>Arterial median reject between active arterial nodes.</li>
+      <li>Private residential backyard guard on small single-family parcels.</li>
+      <li>Physical barrier requirement (rail, water/ravine, park/school, or parcel boundary).</li>
+    </ol>
+
+    <h3>Exact Triangle-Identity Impact Simulation</h3>
+    <p>
+      Instead of running citywide Dijkstra once per candidate, multi-source baseline distances <code>d_ttc_hf[]</code>, <code>d_school[]</code>, <code>d_lib[]</code>, and <code>d_park[]</code> are precomputed once. For each candidate link <code>(u, v)</code> of length <code>gap_m</code>, two bounded <code>950 m</code> local Dijkstras yield exact post-shortcut distances for every node <code>n</code> in the union:
+    </p>
+    <pre>new_d = min(old_d[n], du[n] + gap_m + old_d[v], dv[n] + gap_m + old_d[u])
+gain_m = max(0.0, old_d[n] - new_d)</pre>
+
+    <h3>OpenStreetMap API 0.6 Dual Verification</h3>
+    <p>
+      Municipal pedestrian networks omit many real-world tunnels, footbridges, and informal cut-throughs. <code>pipeline/osm_verify.py</code> audits top clustered candidates against live OpenStreetMap API 0.6 data (cached permanently in <code>data/processed/osm_audit_cache.json</code>). Out of <code>737</code> guard-passing candidates (<code>360</code> clustered), <strong><code>242</code> were audited live</strong>; <strong><code>146</code> false alarms were rejected</strong> (including real existing crossings such as <em>Monarch Park Crossing</em>, <em>King Liberty Bridge</em>, and <em>Roebuck Connector</em>), leaving the final <strong><code>96</code> verified gaps</strong> (<code>19</code> quick wins, <code>30,314</code> daily resident-minutes saved).
+    </p>
+
+    <h2 id="architecture"><span class="sec-num">06</span>System Architecture &amp; Pure-SVG UI</h2>
+    <ul>
+      <li><strong>Backend (<code>server/</code>):</strong> Dual-stack <code>ThreadingHTTPServer</code> exposing <code>/api/health</code>, <code>/api/overview</code>, <code>/api/gap/&lt;id&gt;</code>, <code>/api/area</code>, <code>/api/search</code>, <code>POST /api/evaluate-links</code>, and <code>/api/tile/{src}/{z}/{y}/{x}</code>. Tile requests enforce strict GTA bounds (<code>lat 43.45..43.95</code>, <code>lon -79.75..-79.00</code>, <code>10 &le; z &le; 20</code>), single-flight deduplication, atomic disk caching, and seamless fallback from City of Toronto 2025 8 cm orthophotos to Esri World Imagery when tiles are missing or blank.</li>
+      <li><strong>Network Walk-Shed Geometry:</strong> Both <code>/api/gap/&lt;id&gt;</code> and <code>POST /api/evaluate-links</code> emit <code>before_reach</code> and <code>after_reach</code> — exact reachable street segments clipped at 5, 10, and 15 minutes (capped at <code>1,800</code> segments per horizon). On <code>gap-001</code>, the 10-minute network expands from <code>178</code> to <code>297</code> reachable segments. Warm solver latency averages <code>3.27 ms</code> server-side (<code>6.11 ms</code> round trip).</li>
+      <li><strong>Frontend (<code>web/</code>):</strong> Pure inline <code>&lt;svg&gt;</code> with zero <code>&lt;canvas&gt;</code> elements, zero build step, and self-hosted OFL variable fonts (<code>Plus Jakarta Sans</code>, <code>Inter</code>, <code>JetBrains Mono</code>). A Swiss Precision light palette (<code>#FFFFFF</code>, <code>#F7F8FA</code>, <code>#E4E7EC</code>) pairs one vermilion accent (<code>#E04420</code>) for chrome and detours with deep teal (<code>#0F766E</code>) reserved exclusively for proposed shortcuts and newly reached walk areas.</li>
+    </ul>
+
+    <h2 id="swarms"><span class="sec-num">07</span>Built With Gemini Swarms in Antigravity</h2>
+    <div class="callout callout-teal">
+      <strong>Swarm Orchestration:</strong> This repository was produced by a coordinated <strong>Gemini swarm in Google Antigravity</strong> — multiple specialized Gemini agents executing concurrently in isolated conversations while collaborating through a shared message board.
+    </div>
+    <p>
+      Rather than running a single linear chat session, the coordinator split the project into strictly non-overlapping ownership boundaries so no two agents edited the same file simultaneously:
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Swarm Role</th>
+          <th>Owned Files &amp; Responsibilities</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>coordinator</code></td>
+          <td>Scoped the architecture from specification, defined schemas and non-overlapping ownership, reviewed screenshots visually, ran targeted polish rounds, managed Git/GitHub publishing and Pages auto-sync.</td>
+        </tr>
+        <tr>
+          <td><code>pipeline</code></td>
+          <td>Created <code>.venv</code> (<code>numpy</code>, <code>requests</code>), wrote <code>pipeline/*.py</code>, ingested all 15 CKAN datasets, built the 64,708-node graph, ran OSM API 0.6 verification, and emitted <code>DATA_MANIFEST.json</code>, <code>ranked_gaps.json</code>, and <code>city_overview.json</code>.</td>
+        </tr>
+        <tr>
+          <td><code>backend</code></td>
+          <td>Built <code>server/graph_runtime.py</code>, <code>server/app.py</code>, and <code>server/test_server.py</code>; added network-based <code>before_reach</code>/<code>after_reach</code> walk-shed segments while maintaining sub-4 ms warm evaluation latency.</td>
+        </tr>
+        <tr>
+          <td><code>frontend</code></td>
+          <td>Authored <code>DEMO_SPEC.md</code> and <code>web/</code> (pure-SVG map, masked network walk halos, street hierarchy, rotated labels, slippy aerial imagery, single-store KPI parity, drawer, and mobile 2-row header) across 3 polish rounds.</td>
+        </tr>
+        <tr>
+          <td><code>verifier</code></td>
+          <td>Read-only QA agent: executed <code>server/test_server.py</code>, verified API bounds/latency/cache headers, captured before/after headless Chrome screenshots at <code>1440&times;900</code> and <code>390&times;844</code> (2&times; DPR), and filed bugs back to owners.</td>
+        </tr>
+        <tr>
+          <td><code>monitor</code></td>
+          <td>Watched board liveness on a timer and surfaced stall alerts when agents went quiet (including resuming after a server restart mid-polish).</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      The swarm model paid off immediately through early contract publishing: <code>pipeline</code> and <code>backend</code> posted exact file schemas and API response shapes on the board before ingestion finished, enabling <code>frontend</code> to write the full UI in parallel while CKAN downloads ran.
+    </p>
+
+    <h2 id="polish"><span class="sec-num">08</span>UI Polish &amp; Quality Assurance</h2>
+    <p>
+      Automated verification plus visual inspection of <code>verifier</code>'s screenshots surfaced several concrete defects that were fixed across iterative swarm rounds:
+    </p>
+    <ul>
+      <li><strong>Invisible basemap layers (bug fix):</strong> <code>web/map.js</code> originally read different geometry keys than the backend's <code>xy</code> format, silently dropping <code>2,520</code> streets, <code>4,000</code> buildings, and <code>2,967</code> pedestrian paths. Fixing the extractor brought the full Toronto street hierarchy, height-shaded building massing, and rotated street labels live.</li>
+      <li><strong>Network walk-area halos:</strong> Replacing spiky polygon hulls with thick round-capped strokes of <code>before_reach</code> / <code>after_reach</code> segments inside an SVG <code>&lt;mask&gt;</code> transformed the map into a crisp street-level reach comparison, with a light <code>4.5%</code> ink wash for the baseline.</li>
+      <li><strong>KPI parity bug (<code>30</code> vs <code>25</code>):</strong> CKAN school board types fell into an uncounted bucket. Classifying them as schools restored exact parity across the readout, drawer, and map: <code>+19 TTC &middot; +5 schools &middot; +6 parks = 30</code>.</li>
+      <li><strong>Cartographic &amp; mobile polish:</strong> Distinct category glyphs (TTC ring, park diamond, school triangle, library square), mode-aware legends, vermilion hollow rings for overview quick wins (keeping teal strictly reserved for shortcuts and new reach), offset A/B pins with leader lines on short gaps, collision-culled street labels, title-cased ALL-CAPS CKAN names, <code>min</code> units with <code>—</code> for unreachable before-times, unwrapped <code>{hit, count}</code> draw-mode barrier chips, a non-clipping 2-row mobile header, and an inline SVG favicon.</li>
+    </ul>
+    <p>
+      Final headless Chrome QA at both <code>1440&times;900</code> and <code>390&times;844</code> (2&times; DPR) confirmed <strong>0 console errors</strong>, <strong>0 page errors</strong>, <strong>0 failed requests</strong>, <strong>0 <code>&lt;canvas&gt;</code> elements</strong>, zero horizontal overflow, and all server tests passing.
+    </p>
+
+    <h2 id="limitations"><span class="sec-num">09</span>Limitations &amp; Reproducibility</h2>
+    <ul>
+      <li><strong>Unmapped access &amp; ownership:</strong> Even with 9 guards and OpenStreetMap dual verification, some fenced lots represent private property, active industrial yards, or grade-separated rail corridors requiring substantial capital bridges or underpasses. Field verification is essential before planning any intervention.</li>
+      <li><strong>Upstream dataset drift:</strong> Live CKAN snapshots evolve continuously (for example, this December 19, 2026 run ingested <code>101</code> libraries, <code>557,767</code> buildings, and <code>498,622</code> parcels). Exact rankings can shift slightly between snapshots.</li>
+      <li><strong>Static demo vs. live server:</strong> The GitHub Pages deployment serves pre-computed bundles for all 96 ranked sites plus client-side search and direct HTTPS aerial tiles, auto-synced from <code>main</code> via GitHub Actions. Live <code>Draw a connection</code> simulation requires running <code>server/app.py</code> locally with the full NumPy graph and 500 m parcel/building tiles.</li>
+    </ul>
+
+    <pre># Run locally from a clone (processed graph &amp; 96 gaps are included)
+python3 -m venv .venv
+.venv/bin/pip install numpy requests
+.venv/bin/python server/app.py --host :: --port 8979
+
+# Optional: re-ingest all 15 City of Toronto datasets from scratch
+.venv/bin/python pipeline/fetch_data.py
+.venv/bin/python pipeline/build_graph.py
+.venv/bin/python pipeline/discover_gaps.py</pre>
+
+    <h2 id="references"><span class="sec-num">10</span>References</h2>
+    <ol style="font-size: 13.5px; color: var(--ink-secondary);">
+      <li>City of Toronto Open Data Portal — 15 municipal datasets retrieved via CKAN API (December 19, 2026). <code>https://open.toronto.ca/</code></li>
+      <li>OpenStreetMap Contributors — API 0.6 map queries cached in <code>data/processed/osm_audit_cache.json</code>. <code>https://www.openstreetmap.org/</code></li>
+      <li>Meeder, M., &amp; Weidmann, U. (2018). Research on pedestrian detour sensitivity in urban walking networks (cited via project blueprint).</li>
+      <li>Anciaes, P., &amp; Jones, P. (2018). Research on community severance and pedestrian barriers (cited via project blueprint).</li>
+      <li>Source repository &amp; data manifest — <code>https://github.com/mwjoffe/missing-50m</code></li>
+    </ol>
+
+    <footer class="paper-footer">
+      <span>Built with Gemini swarms in Google Antigravity · Pure inline SVG · Zero build step</span>
+      <span><a href="./index.html">← Return to interactive map</a></span>
+    </footer>
+  </main>
+</body>
+</html>
