@@ -1,0 +1,68 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - "data/processed/city_overview.json"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gh-pages
+  cancel-in-progress: false
+
+jobs:
+  sync-pages:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main
+
+      - name: Checkout gh-pages
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: pages
+
+      - name: Sync web assets and static tile URLs
+        run: |
+          cp main/web/index.html main/web/styles.css main/web/map.js main/web/app.js pages/
+          rm -rf pages/fonts
+          cp -r main/web/fonts pages/fonts
+          cp main/data/processed/city_overview.json pages/data/overview.json
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("pages/map.js")
+          text = p.read_text(encoding="utf-8")
+          old = 'href: `./api/tile/${src}/${z}/${ty}/${tx}`,'
+          new = (
+              'href: src === "ortho" && z >= 15\n'
+              '            ? `https://gis.toronto.ca/arcgis/rest/services/basemap/cot_ortho_2025_color_8cm/MapServer/tile/${z}/${ty}/${tx}`\n'
+              '            : `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${ty}/${tx}`,'
+          )
+          if old not in text:
+              raise SystemExit("Expected tile URL line not found in web/map.js")
+          p.write_text(text.replace(old, new, 1), encoding="utf-8")
+          PY
+          touch pages/.nojekyll
+
+      - name: Commit and push to gh-pages if changed
+        working-directory: pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to publish."
+            exit 0
+          fi
+          git commit -m "Sync GitHub Pages from main (${GITHUB_SHA::7})"
+          git push origin gh-pages

@@ -2,6 +2,8 @@
 
 A pure-SVG interactive map and open-data analysis engine that identifies short missing pedestrian links across Toronto where a 10–85 m barrier forces long walking detours.
 
+**Live demo (GitHub Pages):** https://mwjoffe.github.io/missing-50m/ *(all 96 pre-computed sites; live Draw-a-Connection simulation requires running the local Python server below)*
+
 ![Ranked street map view showing Rank 01 Perth Ave Connector](./docs/screenshots/desktop_initial.png)
 
 ## Architecture
